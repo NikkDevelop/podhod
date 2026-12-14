@@ -1,0 +1,39 @@
+# Ключи и секреты: в репозиторий не попадают ни при каких условиях.
+
+# Пароль и путь к release-хранилищу APK
+podhod-android/keystore.properties
+*.jks
+*.keystore
+
+# Ключ подписи манифеста обновлений (офлайн-ключ на компьютере)
+podhod/.update-signing-key.pem
+*.pem.bak
+
+# Серверные секреты
+podhod/.env
+podhod/.coach-token
+podhod/.device-tokens.json
+podhod/.device-tokens.json.tmp
+podhod/.tls/
+podhod/crashes/
+
+# Сборка и мусор
+podhod-android/.gradle/
+podhod-android/build/
+podhod-android/app/build/
+podhod-android/.idea/
+podhod-android/local.properties
+podhod-android/app/release/
+*.apk
+*.aab
+*.log
+
+# Профиль Chrome для отладки веб-прототипа: история, куки, сохранённые пароли.
+podhod/dev/chrome-prof/
+podhod/dev/*.log
+
+# Ручные бэкапы: внутри .env и .coach-token сервера.
+phone-backup/
+
+# Архив старых версий и APK: не исходники.
+podhod-backups/

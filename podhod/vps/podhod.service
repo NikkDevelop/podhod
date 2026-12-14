@@ -1,0 +1,26 @@
+[Unit]
+Description=Podhod update and coach server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/podhod
+ExecStart=/usr/bin/node /opt/podhod/serve.js
+EnvironmentFile=/opt/podhod/.env
+Restart=always
+RestartSec=3
+User=podhod
+Group=podhod
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/podhod/crashes
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

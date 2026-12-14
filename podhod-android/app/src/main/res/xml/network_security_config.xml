@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Только свой CA: чужой сертификат, даже от системного центра, приложение не примет. -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="@raw/podhod_ca" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

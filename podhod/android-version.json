@@ -1,0 +1,11 @@
+{
+  "versionCode": 16,
+  "versionName": "0.9.7",
+  "apk": "/android/podhod.apk",
+  "sha256": "ec2d6621c81c2c04ff45265aa50a46fcf065ded9aa4148cf7977b7f4772e14aa",
+  "size": 15770331,
+  "date": "13.12.2026",
+  "notes": "0.9.7: шифрование базы и бэкапов, токены устройств, подпись обновлений, замок настроек",
+  "minSdk": 26,
+  "signature": "MEUCIETimzTTb9L4v/N4+HpJh6/Iw0o1yNP9yMZPOLMabATZAiEA8HIodP4XmhDacaZn0Nkq1GPsl/CHHZMCkE4jxbqojWc="
+}

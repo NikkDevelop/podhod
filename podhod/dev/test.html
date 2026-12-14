@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><meta charset="utf-8"><title>test</title></head>
+<body>
+<pre id="out">running</pre>
+<script>
+const log = [];
+const out = document.getElementById("out");
+function ok(name, cond, extra){
+  log.push((cond ? "PASS " : "FAIL ") + name + (extra != null ? " :: " + extra : ""));
+  out.textContent = log.join("\n");
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+let frame = null;
+let stage = 0;
+
+function q(sel){ return frame.contentDocument.querySelector(sel); }
+function all(sel){ return Array.from(frame.contentDocument.querySelectorAll(sel)); }
+function click(sel){
+  const el = q(sel);
+  if (!el) throw new Error("нет элемента: " + sel);
+  el.click();
+  return el;
+}
+function setInput(sel, value){
+  const el = q(sel);
+  if (!el) throw new Error("нет поля: " + sel);
+  el.value = value;
+  el.dispatchEvent(new frame.contentWindow.Event("input", {bubbles: true}));
+  el.dispatchEvent(new frame.contentWindow.Event("change", {bubbles: true}));
+}
+const ev = (expr) => frame.contentWindow.eval(expr);
+
+async function run(){
+  try {
+    ok("app отрендерен", !!q(".app header.app-header"), q(".app-name") ? q(".app-name").textContent : "нет заголовка");
+    ok("встроенный справочник на месте", ev("db.exercises.length") > 50, ev("db.exercises.length"));
+    ok("приветствие на главной", !!q(".greet-title"), q(".greet-title") ? q(".greet-title").textContent : "нет");
+    ok("полоска недели на 7 дней", all(".week-bar").length === 7, all(".week-bar").length);
+    ok("кнопка старта на главной", !!q('[data-act="start-empty"]'));
+    ok("шаблоны быстрым стартом", all('.quick-row [data-act="start-template"]').length === 2, all('.quick-row [data-act="start-template"]').length);
+
+    click('[data-act="start-empty"]');
+    await sleep(80);
+    ok("тренировка началась", ev("!!activeSession()"));
+    ok("открылся экран тренировки", !!q('[data-act="open-add"]'));
+
+    click('[data-act="open-add"]');
+    await sleep(80);
+    ok("шторка выбора упражнения открылась", !!q("#ex-search"));
+
+    setInput("#ex-search", "жим");
+    await sleep(60);
+    const suggestions = all("#ex-list .result-row").length;
+    ok("подсказки фильтруются", suggestions > 0 && suggestions < 20, suggestions);
+
+    const firstName = q("#ex-list .result-row .result-name").textContent;
+    click("#ex-list .result-row");
+    await sleep(80);
+    ok("упражнение добавлено в тренировку", all(".ex-card").length === 1, firstName);
+    ok("создано 3 подхода", ev("activeSession().items[0].sets.length") === 3);
+
+    setInput('.set-input[data-inp="set-w"][data-s="0"]', "60");
+    setInput('.set-input[data-inp="set-r"][data-s="0"]', "8");
+    await sleep(30);
+    const typed = ev("activeSession().items[0].sets[0]");
+    ok("вес и повторы попадают в модель", Number(typed.w) === 60 && Number(typed.r) === 8, JSON.stringify(typed));
+
+    // таймеры по умолчанию стоят
+    ok("таймер тренировки не идёт сам", ev("timerRunning(activeSession())") === false, ev("activeSession().timerAccum"));
+    click('[data-act="session-timer"]');
+    await sleep(60);
+    ok("таймер тренировки запускается вручную", ev("timerRunning(activeSession())") === true);
+    click('[data-act="session-timer"]');
+    await sleep(60);
+    ok("таймер тренировки ставится на паузу", ev("timerRunning(activeSession())") === false);
+
+    click('.set-check[data-i="0"][data-s="0"]');
+    await sleep(100);
+    ok("подход отмечен сделанным", ev("activeSession().items[0].sets[0].done") === true);
+    ok("отдых не стартует сам", !q("#rest-left"), q("#rest-left") ? q("#rest-left").textContent : "нет таймера");
+    const tickEl = q('.set-check[data-i="0"][data-s="0"]');
+    ok("кнопка подхода показывает галочку", !!tickEl && tickEl.classList.contains("is-done"));
+
+    click('[data-act="rest-toggle"]');
+    await sleep(80);
+    ok("отдых запускается вручную", !!q("#rest-left"), q("#rest-left") ? q("#rest-left").textContent : "нет таймера");
+    click('.floating-rest [data-act="rest-toggle"]');
+    await sleep(60);
+    ok("отдых ставится на паузу", ev("timer.running") === false && ev("timer.active") === true);
+    click('[data-act="rest-toggle"]');
+    await sleep(60);
+    ok("отдых продолжается", ev("timer.running") === true);
+    click('[data-act="timer-stop"]');
+    await sleep(60);
+    ok("отдых останавливается", ev("timer.active") === false && !q("#rest-left"));
+
+    click('[data-act="open-feedback"]');
+    await sleep(80);
+    ok("опросник открылся", !!q("#fb-soreness"));
+    all("#fb-failure button")[2].click();
+    setInput("#fb-soreness", "4");
+    setInput("#fb-note", "норм");
+    click('[data-act="save-feedback"]');
+    await sleep(80);
+    const fb = ev("activeSession().items[0].feedback");
+    ok("ответы опросника сохранены", fb && fb.failure === "yes" && fb.soreness === 4, JSON.stringify(fb));
+    ok("упражнение помечено готовым", ev("activeSession().items[0].done") === true);
+    ok("тоннаж считается", ev("sessionVolume(activeSession())") === 480, ev("sessionVolume(activeSession())"));
+
+    click('[data-act="finish-workout"]');
+    await sleep(80);
+    ok("подтверждение закрытия открылось", !!q("#finish-note"));
+    setInput("#finish-note", "тестовая");
+    click('[data-act="confirm-finish"]');
+    await sleep(120);
+
+    ok("сессия завершена", ev("db.sessions[0].end") !== null);
+    ok("открылась история", q(".app").textContent.includes("Тренировки"));
+    ok("в истории одна тренировка", all(".history-row").length === 1, all(".history-row").length);
+    ok("в истории виден тоннаж", q(".history-row").textContent.includes("480"), q(".history-row").textContent.replace(/\s+/g, " ").trim());
+
+    click('.history-row[data-act="open-session"]');
+    await sleep(80);
+    ok("детальный экран открылся", !!q(".ex-card") && q(".history-kg") !== null);
+    ok("оценка видна в деталях", q(".app").textContent.includes("чувствительность 4/5"));
+
+    click('[data-act="tab"][data-arg="exercises"]');
+    await sleep(80);
+    ok("справочник открылся", all(".ex-row").length > 40, all(".ex-row").length);
+    setInput("#ex-page-search", "присед");
+    await sleep(120);
+    ok("поиск по справочнику работает", all(".ex-row").length > 0 && all(".ex-row").length < 10, all(".ex-row").length);
+
+    click('[data-act="tab"][data-arg="progress"]');
+    await sleep(80);
+    ok("прогресс открылся", !!q('[data-inp="progress-ex"]'));
+
+    ok("секция тренера есть", !!q('[data-act="coach-run"]') && !!q("#coach-period"));
+    // проверяем локальный разбор: он не зависит от ключа и сети на сервере
+    ev("aiStatus = {checked:true, available:false, model:''}");
+    click('[data-act="coach-run"]');
+    await sleep(600);
+    const advice = q(".coach-text");
+    ok("разбор появился", !!advice && advice.textContent.length > 120, advice ? advice.textContent.slice(0, 50) : "нет");
+    ok("разбор помечен как локальный", !!q(".coach-meta") && q(".coach-meta").textContent.includes("локальный"), q(".coach-meta") ? q(".coach-meta").textContent : "нет");
+    click('[data-act="coach-period"][data-arg="month"]');
+    await sleep(100);
+    ok("период переключается", (q("[data-act=\"coach-period\"][data-arg=\"month\"]") || {}).classList.contains("is-active"));
+
+    click('[data-act="go-settings"]');
+    await sleep(80);
+    ok("настройки открылись", q(".app").textContent.includes("Дни тренировок"));
+    ok("секция обновления есть", !!q('[data-act="check-update"]') && !!q(".upd-version"));
+    ok("экспорт тренировок в настройках", !!q('[data-act="export-workouts"]'));
+    click('[data-act="set-rest"][data-arg="90"]');
+    await sleep(60);
+    ok("длительность отдыха меняется", ev("db.settings.rest") === 90);
+
+    click('[data-act="tab"][data-arg="home"]');
+    await sleep(60);
+    click('[data-act="start-empty"]');
+    await sleep(60);
+    click('[data-act="open-add"]');
+    await sleep(60);
+    setInput("#ex-search", "жим");
+    await sleep(60);
+    click("#ex-list .result-row");
+    await sleep(100);
+    const prefill = ev("activeSession().items[0].sets[0]");
+    ok("веса подставляются из прошлой тренировки", Number(prefill.w) === 60 && Number(prefill.r) === 8, JSON.stringify(prefill));
+
+    // своё упражнение через шторку
+    click('[data-act="open-add"]');
+    await sleep(60);
+    setInput("#ex-search", "Тяга обратным хватом");
+    await sleep(60);
+    const createBtn = q("#ex-create-btn");
+    ok("кнопка создания своего упражнения появляется", !!createBtn, createBtn ? createBtn.textContent : "нет кнопки");
+    if (createBtn){
+      createBtn.click();
+      await sleep(100);
+      ok("своё упражнение добавлено в справочник", ev("db.exercises.some(e => e.name === 'Тяга обратным хватом' && e.custom)"));
+      ok("своё упражнение попало в тренировку", ev("activeSession().items.length") === 2, ev("activeSession().items.length"));
+    }
+
+    out.textContent = log.join("\n") + "\nDONE";
+  } catch (e){
+    out.textContent = log.join("\n") + "\nERROR " + e.message + "\n" + (e.stack || "");
+  }
+}
+
+function makeFrame(){
+  frame = document.createElement("iframe");
+  frame.style.cssText = "width:420px;height:800px;border:1px solid #333";
+  frame.src = "../index.html";
+  frame.onload = () => {
+    if (stage === 0){
+      stage = 1;
+      let done = false;
+      const go = () => {
+        if (done) return;
+        done = true;
+        try { frame.contentWindow.localStorage.clear(); } catch (e){}
+        frame.contentWindow.location.reload();
+      };
+      try {
+        frame.contentWindow.wipeStorage().then(go).catch(go);
+        setTimeout(go, 1500);
+      } catch (e){
+        go();
+      }
+      return;
+    }
+    if (stage === 1){
+      stage = 2;
+      frame.contentWindow.onerror = (m, s, l) => { log.push("IFRAME ERROR: " + m + " @" + l); };
+      setTimeout(run, 600);
+    }
+  };
+  document.body.appendChild(frame);
+}
+
+makeFrame();
+</script>
+</body>
+</html>

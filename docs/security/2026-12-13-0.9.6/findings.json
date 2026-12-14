@@ -1,0 +1,1734 @@
+{
+  "run": "C:\\Projects\\podhod-security-scan\\.sunfire\\runs\\20261213-185024-f0bdd1",
+  "repo": "C:\\Projects\\podhod-security-scan",
+  "scope": "the whole repository (working tree at 4bebdeaa6ca4)",
+  "mode": "repository",
+  "coverage": {
+    "files": 66,
+    "done": 66,
+    "in_progress": [],
+    "pending": [],
+    "failed": [],
+    "timeout": [],
+    "skipped": [],
+    "complete": true
+  },
+  "counts": {
+    "critical": 0,
+    "high": 0,
+    "medium": 1,
+    "low": 6
+  },
+  "in_change": 0,
+  "merged": 0,
+  "findings": [
+    {
+      "id": 1,
+      "source": "db.settings.coachToken",
+      "sink": "localStorage.setItem(DB_KEY, JSON.stringify(db))",
+      "line": 391,
+      "cwe_id": 922,
+      "cwe": "Insecure Storage of Sensitive Information",
+      "vulnerability": "Insecure storage of bearer token",
+      "severity": "medium",
+      "reasoning": "The web prototype keeps the whole db object in localStorage, and db.settings.coachToken is part of it. The token is set from the settings field at line 1964 and from /api/token at line 474, so the bearer token is persisted in clear text in browser storage. Any same-origin script, browser extension with page access, or XSS can read it.",
+      "impact": "Theft of the coach bearer token allows an attacker to call /api/coach and /api/crash, consume the LLM quota and upload crash logs. The Android client encrypts the same token with Android Keystore, but the served PWA does not.",
+      "in_change": false,
+      "origin": "quick",
+      "file": "podhod/app.js",
+      "key": "podhod/app.js#1",
+      "also_reported_at": []
+    },
+    {
+      "id": 1,
+      "source": "text(obj, \"id\")",
+      "sink": "while (used.contains(candidate))",
+      "line": 422,
+      "cwe_id": 407,
+      "cwe": "Inefficient Algorithmic Complexity",
+      "vulnerability": "Квадратичный перебор id при импорте резервной копии",
+      "severity": "low",
+      "reasoning": "parse() разбирает присланный пользователю файл резервной копии; вызывающий код (AppViewModel.kt:728-736) ограничивает только размер файла в 16 МБ и ничем не ограничивает число элементов и длину id. Каждый элемент exercises/sessions/templates/weights/activities передаёт свой id в uniqueId (JsonBackup.kt:180, 211, 294, 337, 358). При совпадении uniqueId перебирает «$base-2», «$base-3», … и на каждой новой копии заново проверяет весь уже занятый набор: для N элементов с одинаковым id цикл делает ~N²/2 итераций, создавая новую строку на каждой. Элемент вида {\"id\":\"a\",\"name\":\"x\"} занимает около 22 байт, поэтому разрешённый файл в 2-16 МБ даёт 10^9-10^11 итераций — импорт висит десятки минут или часы, нагружая CPU. Никакого лимита на число элементов или на длину id нет (name/note обрезаются через take(), id — нет). Это не исключение, а зависание, поэтому catch (Throwable) в AppViewModel.kt:753 его не прерывает.",
+      "impact": "Пользователь, импортировавший присланный ему файл резервной копии, получает зависший импорт: приложение часами нагружает CPU и батарею, импорт не завершается, помогает только принудительная остановка. Данные не теряются, так как replaceAll выполняется после parse, поэтому low.",
+      "in_change": false,
+      "origin": "depth",
+      "file": "podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt",
+      "key": "podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt#1",
+      "also_reported_at": []
+    },
+    {
+      "id": 3,
+      "source": "db.settings.name",
+      "sink": "'<h1 class=\"t-title greet-title\">' + greeting() + '</h1></div>'",
+      "line": 848,
+      "cwe_id": 79,
+      "cwe": "Improper Neutralization of Input During Web Page Generation (XSS)",
+      "vulnerability": "HTML injection through profile name",
+      "severity": "low",
+      "reasoning": "greeting() concatenates db.settings.name without esc(), and homeHTML() puts the result into innerHTML. The name is set from the settings input at line 1969 and from imported backups. CSP blocks inline scripts, so this is HTML injection; without CSP it is stored XSS.",
+      "impact": "A crafted name or backup can inject links or fake UI into the home screen. If CSP is absent or bypassed, script execution can read the coach token and training data from browser storage.",
+      "in_change": false,
+      "origin": "quick",
+      "file": "podhod/app.js",
+      "key": "podhod/app.js#3",
+      "also_reported_at": []
+    },
+    {
+      "id": 4,
+      "source": "plan.from / plan.to (db.schedule row loaded from an imported JSON)",
+      "sink": "'<div class=\"plan-time\">' + plan.from + ' - ' + plan.to + '</div>'",
+      "line": 892,
+      "cwe_id": 79,
+      "cwe": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+      "vulnerability": "Cross-site scripting (stored)",
+      "severity": "low",
+      "reasoning": "homeHTML() writes the schedule row's from/to fields straight into the page string; the same fields are written at line 907 for the next planned day. Nothing escapes them (the app's own esc() helper exists at line 106 and is used for plan.title at line 891, but not for from/to). The values come from db.schedule, which the import handler fills verbatim: the change listener on #import-file (lines 2017-2028) does JSON.parse of the chosen file, checks only Array.isArray(data.exercises) and passes it to parseDB (line 270), which merges the row objects without touching their strings; the settings input at line 1998 stores t.value the same way. An attacker who sends the user a crafted backup file and gets it imported (the 'Импорт JSON' button, line 1484) can put e.g. from=\"<img src=x onerror=...>\" in a row with on:true and dow equal to the current weekday, so the payload is rendered on the default Home tab at the next render(), into the innerHTML sink at line 792. Requires the user to import the file, hence low.",
+      "impact": "Script runs in the origin of the local server (http://127.0.0.1:8765): it can read db.settings.coachToken from localStorage/IndexedDB, call /api/token and /api/coach with the owner's token and Mistral key, and read or rewrite the whole training diary.",
+      "in_change": false,
+      "origin": "depth",
+      "file": "podhod/app.js",
+      "key": "podhod/app.js#4",
+      "also_reported_at": []
+    },
+    {
+      "id": 5,
+      "source": "x.from / x.to (db.schedule row loaded from an imported JSON)",
+      "sink": "value=\"' + x.from + '\"",
+      "line": 1472,
+      "cwe_id": 79,
+      "cwe": "Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')",
+      "vulnerability": "Cross-site scripting (stored)",
+      "severity": "low",
+      "reasoning": "settingsHTML() renders every schedule row as an input whose value attribute is built with the raw stored string (line 1472 for from, line 1473 for to); neighbouring fields escape their values (line 1476 esc(...title), line 1449 esc(name)), so this is a gap, not a convention. Because the injection is inside value=\"...\", a crafted from of '\"><img src=x onerror=...>' closes the attribute and the tag. The values are attacker-supplied through the import path (lines 2017-2028 -> parseDB line 270, which does not sanitize schedule rows) and are rendered as soon as the victim opens Settings, into the innerHTML sink at line 792. Requires importing a crafted backup, hence low.",
+      "impact": "The injected script runs on the local server origin when the user opens Settings and can read the stored coach token and the whole diary, then spend the owner's Mistral key through /api/coach.",
+      "in_change": false,
+      "origin": "depth",
+      "file": "podhod/app.js",
+      "key": "podhod/app.js#5",
+      "also_reported_at": []
+    },
+    {
+      "id": 2,
+      "source": "e.id",
+      "sink": "data-arg=\"' + e.id + '\"",
+      "line": 1561,
+      "cwe_id": 79,
+      "cwe": "Improper Neutralization of Input During Web Page Generation (XSS)",
+      "vulnerability": "Stored HTML injection through imported exercise id",
+      "severity": "low",
+      "reasoning": "Exercise ids from an imported backup are preserved by parseDB and inserted into the data-arg attribute without esc(). The string is later assigned to innerHTML at line 792. A crafted backup can break out of the attribute and add arbitrary HTML or action attributes. The server CSP blocks inline scripts, so the immediate impact is HTML/UI injection rather than script execution; without CSP it becomes stored XSS.",
+      "impact": "A malicious backup can alter the visible interface, inject fake controls or trigger existing data-changing actions when the user clicks. If CSP is missing or bypassed, it can execute script in the app origin and read the coach token from localStorage.",
+      "in_change": false,
+      "origin": "quick",
+      "file": "podhod/app.js",
+      "key": "podhod/app.js#2",
+      "also_reported_at": []
+    },
+    {
+      "id": 2,
+      "source": "req.url",
+      "sink": "parts[0] === \"crashes\" || parts[0] === \"vps\" || parts[0] === \"tls\"",
+      "line": 371,
+      "cwe_id": 178,
+      "cwe": "Improper Handling of Case Sensitivity",
+      "vulnerability": "Access-control allowlist bypass (path casing)",
+      "severity": "low",
+      "reasoning": "serveStatic hides the crashes, vps and tls directories by comparing the first URL segment to those names with a case-sensitive exact match (line 371), but the path it then builds is resolved by the operating system: line 374 path.resolve(root, \".\" + urlPath) and line 378 fs.statSync(file). On the Windows host this app is meant to run on (readCoachToken writes the token with mode 0o600, a no-op on Windows, and serve.js is started on the user machine), the Win32 lookup is case-insensitive and also strips trailing dots and spaces, so \"/CRASHES/crashes-2026-12-13.jsonl\" or \"/crashes./crashes-2026-12-13.jsonl\" does not match line 371, passes the containment test at line 375 unchanged (the string still starts with root + path.sep) and statSync resolves it to the real crashes directory. handleCrash (line 310-313) writes exactly crashes-<date>.jsonl, so the name is guessable. The same bypass reaches /VPS/deploy.sh, /vps/install.sh, /vps/podhod.service and, if the deployment has that directory, /TLS/<key file>, which the author excluded at line 371 on purpose. Only the server host filesystem semantics decide whether the trick works, hence low.",
+      "impact": "Any unauthenticated client that can reach port 8765 (the server binds 0.0.0.0 and the unit opens 8765/tcp) can read the crash journal with other clients IPs, devices, app versions and stack traces, and the deployment scripts under vps/; on an HTTPS deployment the tls/ directory holding the certificate private key is covered by the same mismatch.",
+      "in_change": false,
+      "origin": "depth",
+      "file": "podhod/serve.js",
+      "key": "podhod/serve.js#2",
+      "also_reported_at": []
+    }
+  ],
+  "batches": [
+    {
+      "name": "sunfire-1",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod/app.js",
+          "status": "done",
+          "findings": 5
+        },
+        {
+          "path": "podhod/serve.js",
+          "status": "done",
+          "findings": 1
+        },
+        {
+          "path": "podhod/index.html",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-2",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/UpdateClient.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt",
+          "status": "done",
+          "findings": 1
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachSummary.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-3",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CrashUploader.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/TokenCipher.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/PodhodDao.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-4",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/AndroidManifest.xml",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/res/xml/network_security_config.xml",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/res/xml/backup_rules.xml",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-5",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/SettingsScreen.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/WorkoutScreen.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/HistoryScreen.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-6",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/AppViewModel.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/MainActivity.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/PodhodApp.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-7",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/Stats.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/PodhodRepository.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/Models.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-8",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod/sw.js",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod/.env.example",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod/android-version.json",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-9",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/HomeScreen.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/ProgressScreen.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/ExercisesScreen.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-10",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachClient.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachStore.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/AppDatabase.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-11",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestTimer.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/Notifications.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/StepsService.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-12",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod/vps/install.sh",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod/vps/deploy.sh",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod/vps/podhod.service",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-13",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppRoot.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppActions.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/components/Components.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-14",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsTracker.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachModels.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepHistory.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-15",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Dates.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/CoachText.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Format.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-16",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/AutoBackup.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/ErrorLog.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/SeedData.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-17",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/SettingsStore.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsMath.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/UpdateModels.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-18",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestAlarmReceiver.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/StepsBootReceiver.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/components/Charts.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-19",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/BodyScreen.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/theme/Theme.kt",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Ids.kt",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-20",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/build.gradle.kts",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/proguard-rules.pro",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/app/src/main/res/xml/data_extraction_rules.xml",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-21",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/app/src/main/res/xml/file_paths.xml",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/build.gradle.kts",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod-android/gradle.properties",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    },
+    {
+      "name": "sunfire-22",
+      "retry": false,
+      "files": [
+        {
+          "path": "podhod-android/settings.gradle.kts",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod/manifest.webmanifest",
+          "status": "done",
+          "findings": 0
+        },
+        {
+          "path": "podhod/version.json",
+          "status": "done",
+          "findings": 0
+        }
+      ],
+      "done": 3,
+      "state": "done"
+    }
+  ],
+  "strategy_version": "depth v3",
+  "strategy": "depth",
+  "selection": {
+    "method": "quick",
+    "at": "2026-12-13T18:50:24.043Z",
+    "discovery": "pending",
+    "entry_points": 0,
+    "eligible": 66,
+    "candidates": 66,
+    "selected": 66,
+    "max_files": 0,
+    "ranking": "quick pass: every eligible file is in scope; the main agent reviews them with its own tools and declares what it read (no entry-point ranking, no file limit); tests, fixtures, docs, examples, vendored, generated and lock files excluded",
+    "skipped_by_reason": {
+      "repository metadata": 1
+    }
+  },
+  "quick_coverage": {
+    "basis": "declared",
+    "eligible": 66,
+    "read_full": 33,
+    "read_part": 5,
+    "read_bulk": 0,
+    "searched_only": 0,
+    "not_read": 28,
+    "declared_files": 38,
+    "lines_read": 4954,
+    "lines_total": 13944,
+    "files": [
+      {
+        "path": "podhod-android/app/build.gradle.kts",
+        "lines": 111,
+        "hints": 0,
+        "read_lines": 111,
+        "ranges": "1-111",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/proguard-rules.pro",
+        "lines": 3,
+        "hints": 0,
+        "read_lines": 3,
+        "ranges": "1-3",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/AndroidManifest.xml",
+        "lines": 75,
+        "hints": 0,
+        "read_lines": 75,
+        "ranges": "1-75",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/AppViewModel.kt",
+        "lines": 1070,
+        "hints": 49,
+        "read_lines": 382,
+        "ranges": "680-790, 800-1070",
+        "searched": 0,
+        "state": "read in part",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/MainActivity.kt",
+        "lines": 153,
+        "hints": 7,
+        "read_lines": 153,
+        "ranges": "1-153",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/PodhodApp.kt",
+        "lines": 13,
+        "hints": 0,
+        "read_lines": 13,
+        "ranges": "1-13",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/AppDatabase.kt",
+        "lines": 67,
+        "hints": 5,
+        "read_lines": 67,
+        "ranges": "1-67",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/AutoBackup.kt",
+        "lines": 58,
+        "hints": 1,
+        "read_lines": 58,
+        "ranges": "1-58",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachClient.kt",
+        "lines": 163,
+        "hints": 8,
+        "read_lines": 163,
+        "ranges": "1-163",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachModels.kt",
+        "lines": 46,
+        "hints": 2,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachStore.kt",
+        "lines": 141,
+        "hints": 8,
+        "read_lines": 141,
+        "ranges": "1-141",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachSummary.kt",
+        "lines": 281,
+        "hints": 11,
+        "read_lines": 220,
+        "ranges": "1-220",
+        "searched": 0,
+        "state": "read in part",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CrashUploader.kt",
+        "lines": 78,
+        "hints": 8,
+        "read_lines": 78,
+        "ranges": "1-78",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/ErrorLog.kt",
+        "lines": 150,
+        "hints": 0,
+        "read_lines": 150,
+        "ranges": "1-150",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt",
+        "lines": 442,
+        "hints": 28,
+        "read_lines": 442,
+        "ranges": "1-442",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/Models.kt",
+        "lines": 267,
+        "hints": 11,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/PodhodDao.kt",
+        "lines": 231,
+        "hints": 59,
+        "read_lines": 231,
+        "ranges": "1-231",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/PodhodRepository.kt",
+        "lines": 410,
+        "hints": 34,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/SeedData.kt",
+        "lines": 91,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/SettingsStore.kt",
+        "lines": 119,
+        "hints": 0,
+        "read_lines": 119,
+        "ranges": "1-119",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/Stats.kt",
+        "lines": 189,
+        "hints": 35,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepHistory.kt",
+        "lines": 89,
+        "hints": 2,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsMath.kt",
+        "lines": 186,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsTracker.kt",
+        "lines": 114,
+        "hints": 3,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/TokenCipher.kt",
+        "lines": 71,
+        "hints": 10,
+        "read_lines": 71,
+        "ranges": "1-71",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/UpdateClient.kt",
+        "lines": 244,
+        "hints": 3,
+        "read_lines": 244,
+        "ranges": "1-244",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/UpdateModels.kt",
+        "lines": 14,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/Notifications.kt",
+        "lines": 218,
+        "hints": 3,
+        "read_lines": 218,
+        "ranges": "1-218",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestAlarmReceiver.kt",
+        "lines": 15,
+        "hints": 0,
+        "read_lines": 15,
+        "ranges": "1-15",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestTimer.kt",
+        "lines": 214,
+        "hints": 7,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/StepsBootReceiver.kt",
+        "lines": 22,
+        "hints": 0,
+        "read_lines": 22,
+        "ranges": "1-22",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/StepsService.kt",
+        "lines": 193,
+        "hints": 1,
+        "read_lines": 193,
+        "ranges": "1-193",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppActions.kt",
+        "lines": 10,
+        "hints": 2,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppRoot.kt",
+        "lines": 210,
+        "hints": 6,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/components/Charts.kt",
+        "lines": 252,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/components/Components.kt",
+        "lines": 826,
+        "hints": 4,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/BodyScreen.kt",
+        "lines": 461,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/ExercisesScreen.kt",
+        "lines": 214,
+        "hints": 4,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/HistoryScreen.kt",
+        "lines": 239,
+        "hints": 26,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/HomeScreen.kt",
+        "lines": 409,
+        "hints": 16,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/ProgressScreen.kt",
+        "lines": 331,
+        "hints": 6,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/SettingsScreen.kt",
+        "lines": 573,
+        "hints": 8,
+        "read_lines": 145,
+        "ranges": "320-410, 520-573",
+        "searched": 0,
+        "state": "read in part",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/WorkoutScreen.kt",
+        "lines": 654,
+        "hints": 34,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/theme/Theme.kt",
+        "lines": 164,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/CoachText.kt",
+        "lines": 25,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Dates.kt",
+        "lines": 137,
+        "hints": 3,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Format.kt",
+        "lines": 108,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Ids.kt",
+        "lines": 6,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/backup_rules.xml",
+        "lines": 7,
+        "hints": 0,
+        "read_lines": 7,
+        "ranges": "1-7",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/data_extraction_rules.xml",
+        "lines": 13,
+        "hints": 0,
+        "read_lines": 13,
+        "ranges": "1-13",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/file_paths.xml",
+        "lines": 4,
+        "hints": 0,
+        "read_lines": 4,
+        "ranges": "1-4",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/network_security_config.xml",
+        "lines": 9,
+        "hints": 0,
+        "read_lines": 9,
+        "ranges": "1-9",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/build.gradle.kts",
+        "lines": 6,
+        "hints": 0,
+        "read_lines": 6,
+        "ranges": "1-6",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/gradle.properties",
+        "lines": 9,
+        "hints": 0,
+        "read_lines": 9,
+        "ranges": "1-9",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod-android/settings.gradle.kts",
+        "lines": 18,
+        "hints": 0,
+        "read_lines": 18,
+        "ranges": "1-18",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod/.env.example",
+        "lines": 18,
+        "hints": 0,
+        "read_lines": 18,
+        "ranges": "1-18",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod/android-version.json",
+        "lines": 10,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod/app.js",
+        "lines": 2602,
+        "hints": 118,
+        "read_lines": 807,
+        "ranges": "120-150, 250-330, 455-485, 760-810, 838-920, 1480-1540, 1555-1615, 1750-1835, 1945-1975, 2005-2038, 2280-2420, 2480-2595",
+        "searched": 0,
+        "state": "read in part",
+        "declared": true,
+        "findings": 3
+      },
+      {
+        "path": "podhod/index.html",
+        "lines": 393,
+        "hints": 7,
+        "read_lines": 74,
+        "ranges": "1-60, 380-393",
+        "searched": 0,
+        "state": "read in part",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod/manifest.webmanifest",
+        "lines": 18,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod/serve.js",
+        "lines": 466,
+        "hints": 44,
+        "read_lines": 466,
+        "ranges": "1-466",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 1
+      },
+      {
+        "path": "podhod/sw.js",
+        "lines": 105,
+        "hints": 20,
+        "read_lines": 105,
+        "ranges": "1-105",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod/version.json",
+        "lines": 5,
+        "hints": 0,
+        "read_lines": 0,
+        "ranges": "",
+        "searched": 0,
+        "state": "not read",
+        "declared": false,
+        "findings": 0
+      },
+      {
+        "path": "podhod/vps/deploy.sh",
+        "lines": 45,
+        "hints": 5,
+        "read_lines": 45,
+        "ranges": "1-45",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod/vps/install.sh",
+        "lines": 33,
+        "hints": 7,
+        "read_lines": 33,
+        "ranges": "1-33",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      },
+      {
+        "path": "podhod/vps/podhod.service",
+        "lines": 26,
+        "hints": 0,
+        "read_lines": 26,
+        "ranges": "1-26",
+        "searched": 0,
+        "state": "read in full",
+        "declared": true,
+        "findings": 0
+      }
+    ]
+  },
+  "depth": {
+    "at": "2026-12-13T18:54:27.833Z",
+    "files": [
+      {
+        "path": "podhod/app.js",
+        "why": "3 quick-pass findings to confirm, deepen or drop; flagged suspicious: innerHTML renders imported exercise ids, profile name and schedule fields without escaping; coach token is persisted in localStorage."
+      },
+      {
+        "path": "podhod/serve.js",
+        "why": "1 quick-pass finding to confirm, deepen or drop; flagged logic: Check token gate and rate-limit order, static path allowlist, TLS fallback and error disclosure."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/UpdateClient.kt",
+        "why": "flagged suspicious: APK size cap only applies when Content-Length or manifest size is positive; SHA-256 comes from the same manifest."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt",
+        "why": "flagged suspicious: Imported ids and arrays are not bounded within the 16 MB file limit, and import replaces all tables."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachSummary.kt",
+        "why": "flagged suspicious: User-controlled exercise names and groups are embedded in the LLM prompt."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CrashUploader.kt",
+        "why": "flagged logic: Reads the bearer token and posts the log to the configured server; check host validation and 120k stack versus 64k server limit."
+      },
+      {
+        "path": "podhod-android/app/src/main/AndroidManifest.xml",
+        "why": "flagged logic: Exported boot receiver, install packages, battery optimization and backup rules need a second look."
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/network_security_config.xml",
+        "why": "flagged logic: Only a custom CA is trusted; verify this covers every endpoint and does not widen loopback exceptions."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/SettingsScreen.kt",
+        "why": "flagged logic: Token field and server URL handling; check masking, autofill, logging and URL persistence."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/AppViewModel.kt",
+        "why": "flagged logic: Import replaces data, update downloads and installs an APK, coach sends summaries; check state and error paths."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/TokenCipher.kt",
+        "why": "flagged logic: AES-GCM key and IV handling, Keystore aliases and legacy plaintext fallback."
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/PodhodDao.kt",
+        "why": "59 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/Stats.kt",
+        "why": "35 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/PodhodRepository.kt",
+        "why": "34 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/WorkoutScreen.kt",
+        "why": "34 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/HistoryScreen.kt",
+        "why": "26 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod/sw.js",
+        "why": "20 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/HomeScreen.kt",
+        "why": "16 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/Models.kt",
+        "why": "11 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachClient.kt",
+        "why": "8 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachStore.kt",
+        "why": "8 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/MainActivity.kt",
+        "why": "7 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestTimer.kt",
+        "why": "7 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod/index.html",
+        "why": "7 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod/vps/install.sh",
+        "why": "7 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppRoot.kt",
+        "why": "6 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/ProgressScreen.kt",
+        "why": "6 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/AppDatabase.kt",
+        "why": "5 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod/vps/deploy.sh",
+        "why": "5 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/components/Components.kt",
+        "why": "4 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/ExercisesScreen.kt",
+        "why": "4 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsTracker.kt",
+        "why": "3 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/Notifications.kt",
+        "why": "3 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Dates.kt",
+        "why": "3 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachModels.kt",
+        "why": "2 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepHistory.kt",
+        "why": "2 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppActions.kt",
+        "why": "2 lines mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/AutoBackup.kt",
+        "why": "1 line mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/StepsService.kt",
+        "why": "1 line mention inputs, routing or dangerous operations"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/ErrorLog.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/SeedData.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/SettingsStore.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsMath.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/data/UpdateModels.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestAlarmReceiver.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/notify/StepsBootReceiver.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/PodhodApp.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/components/Charts.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/BodyScreen.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/ui/theme/Theme.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/CoachText.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Format.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/java/dev/nikk/podhod/util/Ids.kt",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/build.gradle.kts",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/proguard-rules.pro",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/backup_rules.xml",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/data_extraction_rules.xml",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/app/src/main/res/xml/file_paths.xml",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/build.gradle.kts",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/gradle.properties",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod-android/settings.gradle.kts",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod/.env.example",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod/android-version.json",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod/manifest.webmanifest",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod/version.json",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      },
+      {
+        "path": "podhod/vps/podhod.service",
+        "why": "no hint, reviewed because the scope is small (under 100 files)"
+      }
+    ],
+    "over_limit": [],
+    "tiers": {
+      "findings": 2,
+      "flagged": 9,
+      "logic": 0,
+      "hints": 28,
+      "rest": 27
+    },
+    "limit": 560,
+    "limits": {
+      "slots": 32,
+      "turns": 32,
+      "source": "agent default"
+    },
+    "agents": 22,
+    "per_agent": 3,
+    "parallel": 22,
+    "round_size": 3,
+    "estimate": {
+      "files": 66,
+      "lines": 13944,
+      "tokens": 41125256,
+      "tokens_low": 24675154,
+      "tokens_high": 61687884,
+      "minutes_low": 6,
+      "minutes_high": 18,
+      "minutes_worst": 53,
+      "lanes": 22
+    }
+  },
+  "refuted": [
+    {
+      "finding": {
+        "id": 1,
+        "source": "req (unauthenticated POST /api/coach)",
+        "sink": "rateLimited(clientIp(req))",
+        "line": 207,
+        "cwe_id": 770,
+        "cwe": "Allocation of Resources Without Limits or Throttling",
+        "vulnerability": "Unauthenticated quota exhaustion on coach endpoint",
+        "severity": "low",
+        "reasoning": "handleCoach() consumes the per-IP rate-limit slot before tokenOk() checks the bearer token. Anyone who knows the server address can send 12 requests with a bogus token and exhaust the coach quota for that IP for five minutes, without needing a valid token.",
+        "impact": "A remote attacker can temporarily block the legitimate user from using the AI coach. The LLM itself is not called, so the main impact is availability and a small amount of server work.",
+        "in_change": false,
+        "origin": "quick"
+      },
+      "reason": "Refuted by the limiter key: rateLimited(clientIp(req)) at line 207 uses clientIp = String(req.socket.remoteAddress || \"unknown\") (serve.js:145-147) and rateHits is keyed by that peer address (serve.js:149-163), a value the client cannot set and nothing proxies, so an unauthenticated request only spends its own 5-minute bucket and cannot exhaust another client quota; the paid Mistral quota is still gated by tokenOk (serve.js:212) after the limiter, and the sibling handleCrash (serve.js:298-301) keeps the same per-IP limiter after its token check, so no shared quota exists to exhaust.",
+      "at": "2026-12-13T18:57:14.914Z",
+      "file": "podhod/serve.js"
+    }
+  ],
+  "files": {
+    "findings_json": "C:\\Projects\\podhod-security-scan\\.sunfire\\runs\\20261213-185024-f0bdd1\\findings.json",
+    "markdown": "C:\\Projects\\podhod-security-scan\\.sunfire\\runs\\20261213-185024-f0bdd1\\report.md",
+    "sarif": "C:\\Projects\\podhod-security-scan\\.sunfire\\runs\\20261213-185024-f0bdd1\\report.sarif",
+    "html": "C:\\Projects\\podhod-security-scan\\.sunfire\\runs\\20261213-185024-f0bdd1\\report.html"
+  }
+}

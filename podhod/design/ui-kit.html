@@ -1,0 +1,2154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Подход — дневник силовых тренировок · UI Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Inter+Tight:wght@500;600&family=Inter:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B0B0D;
+    --surface: #121215;
+    --surface-2: #191A1E;
+    --surface-3: #202127;
+    --line: rgba(255,255,255,0.08);
+    --line-strong: rgba(255,255,255,0.14);
+    --text: #F3F4F6;
+    --text-2: #9EA3AD;
+    --text-3: #6C7079;
+    --accent: #FF4D2E;
+    --accent-ink: #180706;
+    --accent-soft: rgba(255,77,46,0.12);
+
+    --dot-chest: #E0685E;
+    --dot-back: #5E8BD6;
+    --dot-legs: #6FAE7B;
+    --dot-shoulders: #D9A15B;
+    --dot-arms: #A97BC4;
+    --dot-core: #5FA8A2;
+    --dot-cardio: #C96A7A;
+
+    --shadow-raised: 0 0 0 1px rgba(255,255,255,0.05), 0 1px 2px rgba(0,0,0,0.6), 0 8px 24px -16px rgba(0,0,0,0.9);
+    --shadow-sheet: 0 0 0 1px rgba(255,255,255,0.06), 0 -8px 40px -12px rgba(0,0,0,0.85);
+
+    --r-control: 8px;
+    --r-input: 12px;
+    --r-card: 16px;
+    --r-sheet: 20px;
+
+    --font-display: 'Inter Tight', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    background: #070709;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    padding: 48px 32px 64px;
+    min-height: 100vh;
+    background: #070709;
+  }
+
+  /* Canvas Header */
+  .canvas-header {
+    max-width: 1720px;
+    margin: 0 auto 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+
+  .canvas-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .canvas-title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .canvas-sub {
+    font-size: 0.875rem;
+    color: var(--text-2);
+    margin: 4px 0 0;
+  }
+
+  .canvas-meta {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Showcase Grid */
+  .showcase {
+    max-width: 1720px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 32px;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .frame-unit {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 390px;
+    flex-shrink: 0;
+  }
+
+  .frame-caption {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0 4px;
+  }
+
+  .frame-caption-num {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-3);
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .frame-caption-name {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+
+  /* Phone Frame 390x844 */
+  .phone {
+    width: 390px;
+    height: 844px;
+    aspect-ratio: 390 / 844;
+    background: var(--bg);
+    border-radius: 36px;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 64px -24px rgba(0,0,0,0.95);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    height: 44px;
+    padding: 12px 24px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .status-time {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+
+  /* Scrollable Screen Body */
+  .screen-body {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 16px 24px;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+
+  .screen-body::-webkit-scrollbar {
+    display: none;
+  }
+
+  .screen-body.has-floating {
+    padding-bottom: 136px;
+  }
+
+  /* Typography Utilities */
+  .t-label {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 0;
+  }
+
+  .t-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .t-heading {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--text);
+    margin: 0;
+  }
+
+  .t-mono {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .t-hero-num {
+    font-family: var(--font-mono);
+    font-size: 1.5625rem;
+    font-weight: 500;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  /* Sections & Spacing */
+  .section {
+    margin-top: 32px;
+  }
+
+  .section:first-child {
+    margin-top: 0;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border-radius: var(--r-card);
+    padding: 16px;
+    box-shadow: var(--shadow-raised);
+    border: 1px solid transparent;
+  }
+
+  /* Dots */
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: inline-block;
+  }
+  .dot-chest { background: var(--dot-chest); }
+  .dot-back { background: var(--dot-back); }
+  .dot-legs { background: var(--dot-legs); }
+  .dot-shoulders { background: var(--dot-shoulders); }
+  .dot-arms { background: var(--dot-arms); }
+  .dot-core { background: var(--dot-core); }
+  .dot-cardio { background: var(--dot-cardio); }
+
+  /* Buttons */
+  button {
+    font-family: var(--font-display);
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: none;
+    color: inherit;
+    padding: 0;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), opacity 150ms var(--ease), transform 200ms var(--ease);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:active {
+    transform: scale(0.96);
+  }
+
+  .btn-primary {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--r-control);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  @media (hover: hover) {
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+  }
+
+  .btn-ghost {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: var(--r-control);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+  }
+
+  @media (hover: hover) {
+    .btn-ghost:hover {
+      background: var(--surface-3);
+      border-color: var(--line-strong);
+    }
+  }
+
+  .btn-quiet {
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--r-control);
+    background: var(--surface-2);
+    color: var(--text-2);
+    font-size: 0.8125rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  @media (hover: hover) {
+    .btn-quiet:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+  }
+
+  .btn-text {
+    min-height: 44px;
+    padding: 0 4px;
+    color: var(--text-2);
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  @media (hover: hover) {
+    .btn-text:hover {
+      color: var(--text);
+    }
+  }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-control);
+    color: var(--text-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  @media (hover: hover) {
+    .btn-icon:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+  }
+
+  /* App Header (Screen 1) */
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .app-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .app-name {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--text);
+  }
+
+  .app-tagline {
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    line-height: 1.25;
+    margin-top: 2px;
+  }
+
+  /* Quiet Template Rows inside Card */
+  .quiet-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .quiet-row {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    color: var(--text);
+    font-size: 0.875rem;
+    text-align: left;
+    width: 100%;
+  }
+
+  .quiet-row-meta {
+    color: var(--text-2);
+    font-size: 0.8125rem;
+  }
+
+  /* Schedule List */
+  .schedule-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .schedule-row {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--r-input);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.875rem;
+    border: 1px solid transparent;
+    position: relative;
+  }
+
+  .schedule-row.is-today {
+    background: var(--surface-2);
+    border-left: 2px solid var(--accent);
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+  }
+
+  .schedule-day {
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--text);
+    width: 28px;
+    flex-shrink: 0;
+  }
+
+  .schedule-time {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    flex: 1;
+  }
+
+  .schedule-tag {
+    font-size: 0.8125rem;
+    color: var(--text);
+  }
+
+  /* Last Workout Card */
+  .last-workout-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .last-workout-sub {
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    margin-top: 8px;
+  }
+
+  .last-workout-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  /* Stat Tiles Grid */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .stat-tile {
+    background: var(--surface);
+    border-radius: var(--r-card);
+    padding: 16px;
+    box-shadow: var(--shadow-raised);
+    border: 1px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stat-val {
+    font-family: var(--font-mono);
+    font-size: 1.5625rem;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .stat-lbl {
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    text-align: right;
+  }
+
+  /* Bottom Tab Bar (64px) */
+  .tab-bar {
+    height: 64px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 5;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--text-3);
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    position: relative;
+    min-height: 44px;
+  }
+
+  .tab-item.is-active {
+    color: var(--text);
+  }
+
+  .tab-item.is-active::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 16px;
+    right: 16px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  /* Screen 2: Workout */
+  .workout-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .workout-date {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .workout-timer {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ex-card {
+    background: var(--surface);
+    border-radius: var(--r-card);
+    padding: 16px;
+    box-shadow: var(--shadow-raised);
+    border: 1px solid transparent;
+    margin-bottom: 16px;
+  }
+
+  .ex-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .ex-title {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .ex-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    margin-top: 4px;
+  }
+
+  .set-table-head {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr 44px;
+    gap: 8px;
+    padding: 0 0 8px;
+    text-align: center;
+  }
+
+  .set-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr 44px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .set-num {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-3);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .set-input {
+    width: 100%;
+    height: 44px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-input);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 500;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    padding: 0 8px;
+    transition: border-color 150ms var(--ease);
+  }
+
+  .set-input.is-focused {
+    border-color: var(--accent);
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .set-check {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--r-control);
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .set-check.is-done {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .ex-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .ex-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .ex-footer .btn-primary {
+    flex: 1;
+  }
+
+  .tonnage-badge {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--r-control);
+    padding: 0 12px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Floating Rest Bar */
+  .floating-rest {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 76px;
+    background: var(--surface-2);
+    border-radius: var(--r-card);
+    padding: 8px 12px;
+    box-shadow: var(--shadow-raised);
+    border: 1px solid var(--line-strong);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 4;
+  }
+
+  .rest-time {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rest-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .rest-btn {
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: var(--r-control);
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    background: var(--surface-3);
+  }
+
+  .rest-btn-text {
+    min-height: 36px;
+    padding: 0 8px;
+    border-radius: var(--r-control);
+    font-size: 0.8125rem;
+    color: var(--text-2);
+  }
+
+  /* Sheet Overlay (Screens 3 & 6) */
+  .dimmed-bg {
+    position: absolute;
+    inset: 44px 0 0 0;
+    padding: 12px 16px;
+    opacity: 0.22;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.58);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    z-index: 10;
+  }
+
+  .sheet {
+    background: var(--surface);
+    border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    padding: 12px 16px 24px;
+    box-shadow: var(--shadow-sheet);
+    border: 1px solid transparent;
+    max-height: 90%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: sheetIn 240ms var(--ease) both;
+  }
+
+  @keyframes sheetIn {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .grab-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    margin: 0 auto 16px;
+  }
+
+  .search-wrap {
+    position: relative;
+    margin-top: 16px;
+    margin-bottom: 12px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 44px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-input);
+    padding: 0 12px 0 40px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+  }
+
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 16px;
+    background: var(--accent);
+    margin-left: 1px;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .result-list {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 16px;
+  }
+
+  .result-row {
+    min-height: 48px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    text-align: left;
+  }
+
+  .result-row:last-child {
+    border-bottom: none;
+  }
+
+  .result-name {
+    font-size: 0.875rem;
+    color: var(--text);
+  }
+
+  .result-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    flex-shrink: 0;
+  }
+
+  /* Screen 4: History */
+  .history-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .month-block {
+    margin-bottom: 32px;
+  }
+
+  .month-label {
+    margin-bottom: 12px;
+  }
+
+  .history-row {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .history-row:first-of-type {
+    border-top: 1px solid var(--line);
+  }
+
+  .history-title {
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .history-sub {
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    margin-top: 4px;
+  }
+
+  .history-kg {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--text);
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .history-unit {
+    font-size: 0.75rem;
+    color: var(--text-3);
+    margin-left: 4px;
+  }
+
+  /* Screen 5: Progress */
+  .select-wrap {
+    position: relative;
+    margin-bottom: 16px;
+  }
+
+  .select-control {
+    width: 100%;
+    height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-input);
+    padding: 0 36px 0 12px;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .select-chevron {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-2);
+    pointer-events: none;
+  }
+
+  .chart-card {
+    margin-top: 16px;
+  }
+
+  .chart-wrap {
+    position: relative;
+    margin-top: 16px;
+    padding-top: 28px;
+  }
+
+  .chart-tooltip {
+    position: absolute;
+    top: 0;
+    left: 58%;
+    transform: translateX(-50%);
+    background: var(--surface-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-control);
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-svg {
+    width: 100%;
+    height: 112px;
+    display: block;
+    overflow: visible;
+  }
+
+  .chart-x {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vol-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .vol-row-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 0.875rem;
+  }
+
+  .vol-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+
+  .vol-val {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vol-track {
+    height: 6px;
+    width: 100%;
+    background: var(--surface-2);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .vol-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--surface-3);
+  }
+
+  .vol-fill.is-leader {
+    background: var(--accent);
+  }
+
+  /* Screen 6: Survey Sheet */
+  .field-group {
+    margin-top: 20px;
+  }
+
+  .field-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .field-label {
+    font-size: 0.875rem;
+    color: var(--text-2);
+  }
+
+  .segmented {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: var(--r-input);
+    border: 1px solid var(--line);
+  }
+
+  .seg-btn {
+    min-height: 36px;
+    border-radius: var(--r-control);
+    font-size: 0.8125rem;
+    color: var(--text-2);
+    padding: 0 8px;
+  }
+
+  .seg-btn.is-active {
+    background: var(--surface-3);
+    color: var(--text);
+    border: 1px solid var(--line-strong);
+  }
+
+  .slider-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: var(--surface-3);
+    border-radius: 3px;
+    outline: none;
+    margin: 12px 0;
+  }
+
+  .slider-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  .slider-input::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+  }
+
+  .text-input {
+    width: 100%;
+    height: 44px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-input);
+    padding: 0 12px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+  }
+
+  .text-input::placeholder {
+    color: var(--text-3);
+  }
+
+  .sheet-actions {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Brand Frame */
+  .brand-frame {
+    width: 390px;
+    min-height: 844px;
+    background: var(--bg);
+    border-radius: 36px;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 24px 64px -24px rgba(0,0,0,0.95);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .brand-block {
+    background: var(--surface);
+    border-radius: var(--r-card);
+    padding: 16px;
+    box-shadow: var(--shadow-raised);
+    border: 1px solid transparent;
+  }
+
+  .brand-block-light {
+    background: #F3F4F6;
+    color: #0B0B0D;
+    border-radius: var(--r-card);
+    padding: 16px;
+  }
+
+  .brand-sizes {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 8px 4px 0;
+  }
+
+  .brand-size-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .brand-size-lbl {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .brand-block-light .brand-size-lbl {
+    color: #6C7079;
+  }
+
+  .app-icon-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .app-icon-tile {
+    width: 76px;
+    height: 76px;
+    border-radius: 18px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .swatch-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .swatch-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--text-2);
+    background: var(--surface-2);
+    padding: 4px 8px;
+    border-radius: var(--r-control);
+  }
+
+  /* Page Footer */
+  .canvas-footer {
+    max-width: 1720px;
+    margin: 64px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--text-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  @media (max-width: 440px) {
+    body {
+      padding: 24px 12px 48px;
+    }
+    .frame-unit,
+    .phone,
+    .brand-frame {
+      width: 100%;
+      max-width: 390px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="canvas-header">
+  <div class="canvas-brand">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+      <line x1="5" y1="4" x2="5" y2="20"/>
+      <line x1="19" y1="4" x2="19" y2="20"/>
+      <line x1="3" y1="7" x2="21" y2="7"/>
+      <line x1="9" y1="5" x2="9" y2="9"/>
+      <line x1="15" y1="5" x2="15" y2="9"/>
+    </svg>
+    <div>
+      <h1 class="canvas-title">Подход</h1>
+      <p class="canvas-sub">Дневник силовых тренировок · UI-система и экраны</p>
+    </div>
+  </div>
+  <div class="canvas-meta">390 × 844 · DARK ONLY · 6 ЭКРАНОВ + БРЕНД</div>
+</header>
+
+<main class="showcase">
+
+  <!-- SCREEN 1: СЕГОДНЯ -->
+  <section class="frame-unit" aria-label="Экран 1: Сегодня">
+    <div class="frame-caption">
+      <span class="frame-caption-name">Сегодня</span>
+      <span class="frame-caption-num">01 / 06</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span class="status-time">18:04</span>
+        <div class="status-icons" aria-hidden="true">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="9" x2="2" y2="11"/><line x1="6" y1="6" x2="6" y2="11"/><line x1="10" y1="3" x2="10" y2="11"/><line x1="14" y1="1" x2="14" y2="11"/></svg>
+          <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="15" height="8" rx="2"/><line x1="18" y1="4.5" x2="18" y2="7.5" stroke-linecap="round"/><rect x="3" y="4" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <div class="app-header">
+          <div class="app-header-left">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">
+              <line x1="5" y1="4" x2="5" y2="20"/>
+              <line x1="19" y1="4" x2="19" y2="20"/>
+              <line x1="3" y1="7" x2="21" y2="7"/>
+              <line x1="9" y1="5" x2="9" y2="9"/>
+              <line x1="15" y1="5" x2="15" y2="9"/>
+            </svg>
+            <div>
+              <div class="app-name">Подход</div>
+              <div class="app-tagline">дневник силовых тренировок</div>
+            </div>
+          </div>
+          <button class="btn-icon" type="button" aria-label="Настройки">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.09a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-head">
+            <h2 class="t-label">НОВАЯ ТРЕНИРОВКА</h2>
+          </div>
+          <button class="btn-primary" type="button">Начать пустую</button>
+          <div class="quiet-list">
+            <button class="quiet-row" type="button">
+              <span>Верх тела · 4 упражнения</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-3)"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button class="quiet-row" type="button">
+              <span>Низ тела · 4 упражнения</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-3)"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <h2 class="t-label">РАСПИСАНИЕ</h2>
+          </div>
+          <div class="schedule-list">
+            <div class="schedule-row is-today">
+              <span class="schedule-day">Пн</span>
+              <span class="schedule-time">18:00-19:30</span>
+              <span class="schedule-tag">верх</span>
+            </div>
+            <div class="schedule-row">
+              <span class="schedule-day">Ср</span>
+              <span class="schedule-time">18:00-19:30</span>
+              <span class="schedule-tag"></span>
+            </div>
+            <div class="schedule-row">
+              <span class="schedule-day">Пт</span>
+              <span class="schedule-time">18:00-19:30</span>
+              <span class="schedule-tag"></span>
+            </div>
+          </div>
+          <button class="btn-text" type="button" style="margin-top:4px;">Настроить дни и время</button>
+        </div>
+
+        <div class="section">
+          <div class="card">
+            <div class="last-workout-top">
+              <h2 class="t-label">ПРОШЛАЯ ТРЕНИРОВКА</h2>
+              <span class="t-hero-num">5930 кг</span>
+            </div>
+            <div class="last-workout-sub">Ср, 02.12 · 3 упражнения · 7 подходов</div>
+            <div class="last-workout-actions">
+              <button class="btn-ghost" type="button">Смотреть</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-head">
+            <h2 class="t-label">ЗА 7 ДНЕЙ</h2>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-tile">
+              <span class="stat-val">1</span>
+              <span class="stat-lbl">тренировка</span>
+            </div>
+            <div class="stat-tile">
+              <span class="stat-val">5930</span>
+              <span class="stat-lbl">кг тоннаж</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Навигация">
+        <button class="tab-item is-active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="4" width="18" height="17" rx="2"/><rect x="7" y="9" width="4" height="4" rx="1" fill="#121215"/></svg>
+          <span>Сегодня</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span>История</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/></svg>
+          <span>Упражнения</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 14 15 20 7"/><polyline points="15 7 20 7 20 12"/></svg>
+          <span>Прогресс</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: ТРЕНИРОВКА -->
+  <section class="frame-unit" aria-label="Экран 2: Тренировка">
+    <div class="frame-caption">
+      <span class="frame-caption-name">Тренировка</span>
+      <span class="frame-caption-num">02 / 06</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span class="status-time">18:28</span>
+        <div class="status-icons" aria-hidden="true">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="9" x2="2" y2="11"/><line x1="6" y1="6" x2="6" y2="11"/><line x1="10" y1="3" x2="10" y2="11"/><line x1="14" y1="1" x2="14" y2="11"/></svg>
+          <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="15" height="8" rx="2"/><line x1="18" y1="4.5" x2="18" y2="7.5" stroke-linecap="round"/><rect x="3" y="4" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-body has-floating">
+        <div class="workout-top">
+          <div>
+            <div class="workout-date">Вт, 08.12</div>
+            <div class="workout-timer">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="10" y1="2" x2="14" y2="2"/></svg>
+              <span>00:24:13</span>
+            </div>
+          </div>
+          <button class="btn-ghost" type="button">Закончить</button>
+        </div>
+
+        <!-- Exercise 1 -->
+        <div class="ex-card">
+          <div class="ex-head">
+            <div>
+              <div class="ex-title">Жим штанги лёжа</div>
+              <div class="ex-group"><span class="dot dot-chest"></span><span>Грудь</span></div>
+            </div>
+            <button class="btn-icon" type="button" aria-label="Удалить упражнение">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="set-table-head">
+            <span class="t-label">№</span>
+            <span class="t-label">ВЕС</span>
+            <span class="t-label">ПОВТ.</span>
+            <span></span>
+          </div>
+
+          <div class="set-row">
+            <span class="set-num">1</span>
+            <input class="set-input" type="text" value="60" aria-label="Вес подход 1">
+            <input class="set-input" type="text" value="8" aria-label="Повторения подход 1">
+            <button class="set-check is-done" type="button" aria-label="Подход 1 выполнен" aria-pressed="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 10 18 19 7"/></svg>
+            </button>
+          </div>
+
+          <div class="set-row">
+            <span class="set-num">2</span>
+            <input class="set-input" type="text" value="60" aria-label="Вес подход 2">
+            <input class="set-input" type="text" value="8" aria-label="Повторения подход 2">
+            <button class="set-check" type="button" aria-label="Отметить подход 2" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 10 18 19 7"/></svg>
+            </button>
+          </div>
+
+          <div class="set-row">
+            <span class="set-num">3</span>
+            <input class="set-input is-focused" type="text" value="62,5" aria-label="Вес подход 3">
+            <input class="set-input" type="text" value="6" aria-label="Повторения подход 3">
+            <button class="set-check" type="button" aria-label="Отметить подход 3" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 10 18 19 7"/></svg>
+            </button>
+          </div>
+
+          <div class="ex-actions">
+            <button class="btn-quiet" type="button">+ подход</button>
+            <button class="btn-quiet" type="button">− подход</button>
+          </div>
+
+          <div class="ex-footer">
+            <button class="btn-primary" type="button">Упражнение готово</button>
+            <span class="tonnage-badge">1 130 кг</span>
+          </div>
+        </div>
+
+        <!-- Exercise 2 -->
+        <div class="ex-card">
+          <div class="ex-head">
+            <div>
+              <div class="ex-title">Тяга верхнего блока</div>
+              <div class="ex-group"><span class="dot dot-back"></span><span>Спина</span></div>
+            </div>
+            <button class="btn-icon" type="button" aria-label="Удалить упражнение">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+            </button>
+          </div>
+
+          <div class="set-table-head">
+            <span class="t-label">№</span>
+            <span class="t-label">ВЕС</span>
+            <span class="t-label">ПОВТ.</span>
+            <span></span>
+          </div>
+
+          <div class="set-row">
+            <span class="set-num">1</span>
+            <input class="set-input" type="text" value="40" aria-label="Вес подход 1">
+            <input class="set-input" type="text" value="12" aria-label="Повторения подход 1">
+            <button class="set-check" type="button" aria-label="Отметить подход 1" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 10 18 19 7"/></svg>
+            </button>
+          </div>
+
+          <div class="set-row">
+            <span class="set-num">2</span>
+            <input class="set-input" type="text" value="40" aria-label="Вес подход 2">
+            <input class="set-input" type="text" value="12" aria-label="Повторения подход 2">
+            <button class="set-check" type="button" aria-label="Отметить подход 2" aria-pressed="false">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 10 18 19 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn-primary" type="button">+ Упражнение</button>
+      </div>
+
+      <!-- Floating Rest Bar -->
+      <div class="floating-rest" role="region" aria-label="Таймер отдыха">
+        <div class="rest-time">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-2)"><circle cx="12" cy="13" r="8"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="10" y1="2" x2="14" y2="2"/></svg>
+          <span>Отдых 01:12</span>
+        </div>
+        <div class="rest-actions">
+          <button class="rest-btn t-mono" type="button">+15с</button>
+          <button class="rest-btn-text" type="button">Пропустить</button>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Навигация">
+        <button class="tab-item is-active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="4" width="18" height="17" rx="2"/><rect x="7" y="9" width="4" height="4" rx="1" fill="#121215"/></svg>
+          <span>Сегодня</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span>История</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/></svg>
+          <span>Упражнения</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 14 15 20 7"/><polyline points="15 7 20 7 20 12"/></svg>
+          <span>Прогресс</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: ДОБАВИТЬ УПРАЖНЕНИЕ -->
+  <section class="frame-unit" aria-label="Экран 3: Добавить упражнение">
+    <div class="frame-caption">
+      <span class="frame-caption-name">Добавить упражнение</span>
+      <span class="frame-caption-num">03 / 06</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span class="status-time">18:31</span>
+        <div class="status-icons" aria-hidden="true">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="9" x2="2" y2="11"/><line x1="6" y1="6" x2="6" y2="11"/><line x1="10" y1="3" x2="10" y2="11"/><line x1="14" y1="1" x2="14" y2="11"/></svg>
+          <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="15" height="8" rx="2"/><line x1="18" y1="4.5" x2="18" y2="7.5" stroke-linecap="round"/><rect x="3" y="4" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <div class="dimmed-bg" aria-hidden="true">
+        <div class="workout-top">
+          <div class="workout-date">Вт, 08.12</div>
+          <div class="workout-timer">00:24:13</div>
+        </div>
+        <div class="ex-card">
+          <div class="ex-title">Жим штанги лёжа</div>
+          <div class="ex-group"><span class="dot dot-chest"></span><span>Грудь</span></div>
+        </div>
+      </div>
+
+      <div class="sheet-backdrop">
+        <div class="sheet" role="dialog" aria-label="Добавить упражнение">
+          <div class="grab-handle"></div>
+          <h2 class="t-title">Добавить упражнение</h2>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <div class="search-input" tabindex="0" role="searchbox" aria-label="Поиск упражнения">жим<span class="caret" aria-hidden="true"></span></div>
+          </div>
+
+          <div class="result-list">
+            <button class="result-row" type="button">
+              <span class="result-name">Жим штанги лёжа</span>
+              <span class="result-group"><span class="dot dot-chest"></span>Грудь</span>
+            </button>
+            <button class="result-row" type="button">
+              <span class="result-name">Жим гантелей лёжа</span>
+              <span class="result-group"><span class="dot dot-chest"></span>Грудь</span>
+            </button>
+            <button class="result-row" type="button">
+              <span class="result-name">Жим в наклоне 30°</span>
+              <span class="result-group"><span class="dot dot-chest"></span>Грудь</span>
+            </button>
+            <button class="result-row" type="button">
+              <span class="result-name">Жим Арнольда</span>
+              <span class="result-group"><span class="dot dot-shoulders"></span>Плечи</span>
+            </button>
+            <button class="result-row" type="button">
+              <span class="result-name">Жим ногами</span>
+              <span class="result-group"><span class="dot dot-legs"></span>Ноги</span>
+            </button>
+            <button class="result-row" type="button">
+              <span class="result-name">Французский жим</span>
+              <span class="result-group"><span class="dot dot-arms"></span>Руки</span>
+            </button>
+          </div>
+
+          <div class="sheet-actions" style="margin-top:8px;">
+            <button class="btn-primary" type="button">Создать «жим»</button>
+            <button class="btn-text" type="button">Закрыть</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: ИСТОРИЯ -->
+  <section class="frame-unit" aria-label="Экран 4: История">
+    <div class="frame-caption">
+      <span class="frame-caption-name">История</span>
+      <span class="frame-caption-num">04 / 06</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span class="status-time">18:35</span>
+        <div class="status-icons" aria-hidden="true">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="9" x2="2" y2="11"/><line x1="6" y1="6" x2="6" y2="11"/><line x1="10" y1="3" x2="10" y2="11"/><line x1="14" y1="1" x2="14" y2="11"/></svg>
+          <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="15" height="8" rx="2"/><line x1="18" y1="4.5" x2="18" y2="7.5" stroke-linecap="round"/><rect x="3" y="4" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <div class="history-header">
+          <h2 class="t-label">ТРЕНИРОВКИ</h2>
+          <span class="t-mono" style="font-size:0.8125rem;color:var(--text-2);">4 шт.</span>
+        </div>
+
+        <div class="month-block">
+          <div class="t-label month-label">ДЕКАБРЬ 2026</div>
+          <div class="history-row">
+            <div>
+              <div class="history-title">Ср, 02.12 · Низ тела</div>
+              <div class="history-sub">3 упражнения · 7 подходов · 1:30:00</div>
+            </div>
+            <div class="history-kg">5930<span class="history-unit">кг</span></div>
+          </div>
+        </div>
+
+        <div class="month-block">
+          <div class="t-label month-label">НОЯБРЬ 2026</div>
+          <div class="history-row">
+            <div>
+              <div class="history-title">Ср, 25.11 · Верх тела</div>
+              <div class="history-sub">4 упражнения · 12 подходов · 1:12:00</div>
+            </div>
+            <div class="history-kg">5550<span class="history-unit">кг</span></div>
+          </div>
+          <div class="history-row">
+            <div>
+              <div class="history-title">Ср, 18.11 · Низ тела</div>
+              <div class="history-sub">3 упражнения · 9 подходов · 1:18:00</div>
+            </div>
+            <div class="history-kg">5545<span class="history-unit">кг</span></div>
+          </div>
+          <div class="history-row">
+            <div>
+              <div class="history-title">Ср, 11.11 · Верх тела</div>
+              <div class="history-sub">4 упражнения · 11 подходов · 1:05:00</div>
+            </div>
+            <div class="history-kg">5140<span class="history-unit">кг</span></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Навигация">
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+          <span>Сегодня</span>
+        </button>
+        <button class="tab-item is-active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke="#121215" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+          <span>История</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/></svg>
+          <span>Упражнения</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 14 15 20 7"/><polyline points="15 7 20 7 20 12"/></svg>
+          <span>Прогресс</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: ПРОГРЕСС -->
+  <section class="frame-unit" aria-label="Экран 5: Прогресс">
+    <div class="frame-caption">
+      <span class="frame-caption-name">Прогресс</span>
+      <span class="frame-caption-num">05 / 06</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span class="status-time">18:36</span>
+        <div class="status-icons" aria-hidden="true">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="9" x2="2" y2="11"/><line x1="6" y1="6" x2="6" y2="11"/><line x1="10" y1="3" x2="10" y2="11"/><line x1="14" y1="1" x2="14" y2="11"/></svg>
+          <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="15" height="8" rx="2"/><line x1="18" y1="4.5" x2="18" y2="7.5" stroke-linecap="round"/><rect x="3" y="4" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <div class="screen-body">
+        <div class="select-wrap">
+          <select class="select-control" aria-label="Выбор упражнения">
+            <option selected>Приседания со штангой</option>
+            <option>Жим штанги лёжа</option>
+            <option>Становая тяга</option>
+          </select>
+          <svg class="select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-tile">
+            <span class="stat-val">105 кг</span>
+            <span class="stat-lbl">лучший подход</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-val">119 кг</span>
+            <span class="stat-lbl">расчётный 1ПМ</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-val">4</span>
+            <span class="stat-lbl">тренировок</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-val">+14 кг</span>
+            <span class="stat-lbl">динамика 1ПМ</span>
+          </div>
+        </div>
+
+        <div class="card chart-card">
+          <h2 class="t-label">РАСЧЁТНЫЙ 1ПМ ПО ТРЕНИРОВКАМ</h2>
+          <div class="chart-wrap">
+            <div class="chart-tooltip">105 кг, 100 × 4</div>
+            <svg class="chart-svg" viewBox="0 0 320 112" aria-label="График расчётного 1ПМ">
+              <line x1="0" y1="12" x2="320" y2="12" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <line x1="0" y1="100" x2="320" y2="100" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+              <polyline points="16,84 112,62 208,34 304,20" fill="none" stroke="#FF4D2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="16" cy="84" r="3.5" fill="#121215" stroke="#FF4D2E" stroke-width="2"/>
+              <circle cx="112" cy="62" r="3.5" fill="#121215" stroke="#FF4D2E" stroke-width="2"/>
+              <circle cx="208" cy="34" r="5" fill="#FF4D2E"/>
+              <circle cx="304" cy="20" r="3.5" fill="#121215" stroke="#FF4D2E" stroke-width="2"/>
+            </svg>
+            <div class="chart-x">
+              <span>11.11</span>
+              <span>18.11</span>
+              <span>25.11</span>
+              <span>02.12</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h2 class="t-label">ОБЪЁМ ПО ГРУППАМ, 30 ДНЕЙ</h2>
+          <div class="vol-list">
+            <div>
+              <div class="vol-row-top">
+                <span class="vol-group"><span class="dot dot-legs"></span>Ноги</span>
+                <span class="vol-val">22 165 кг</span>
+              </div>
+              <div class="vol-track"><div class="vol-fill is-leader" style="width:100%;"></div></div>
+            </div>
+            <div>
+              <div class="vol-row-top">
+                <span class="vol-group"><span class="dot dot-chest"></span>Грудь</span>
+                <span class="vol-val">960 кг</span>
+              </div>
+              <div class="vol-track"><div class="vol-fill" style="width:14%;"></div></div>
+            </div>
+            <div>
+              <div class="vol-row-top">
+                <span class="vol-group"><span class="dot dot-back"></span>Спина</span>
+                <span class="vol-val">550 кг</span>
+              </div>
+              <div class="vol-track"><div class="vol-fill" style="width:8%;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tab-bar" aria-label="Навигация">
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>
+          <span>Сегодня</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span>История</span>
+        </button>
+        <button class="tab-item" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="12" x2="20" y2="12"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/></svg>
+          <span>Упражнения</span>
+        </button>
+        <button class="tab-item is-active" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="17" rx="1"/></svg>
+          <span>Прогресс</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: ОПРОС ПОСЛЕ УПРАЖНЕНИЯ -->
+  <section class="frame-unit" aria-label="Экран 6: Опрос после упражнения">
+    <div class="frame-caption">
+      <span class="frame-caption-name">Опрос после упражнения</span>
+      <span class="frame-caption-num">06 / 06</span>
+    </div>
+    <div class="phone">
+      <div class="status-bar">
+        <span class="status-time">18:42</span>
+        <div class="status-icons" aria-hidden="true">
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><line x1="2" y1="9" x2="2" y2="11"/><line x1="6" y1="6" x2="6" y2="11"/><line x1="10" y1="3" x2="10" y2="11"/><line x1="14" y1="1" x2="14" y2="11"/></svg>
+          <svg width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="15" height="8" rx="2"/><line x1="18" y1="4.5" x2="18" y2="7.5" stroke-linecap="round"/><rect x="3" y="4" width="10" height="4" rx="0.5" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <div class="dimmed-bg" aria-hidden="true">
+        <div class="workout-top">
+          <div class="workout-date">Вт, 08.12</div>
+          <div class="workout-timer">00:38:04</div>
+        </div>
+        <div class="ex-card">
+          <div class="ex-title">Жим штанги лёжа</div>
+          <div class="ex-group"><span class="dot dot-chest"></span><span>Грудь</span></div>
+        </div>
+      </div>
+
+      <div class="sheet-backdrop">
+        <div class="sheet" role="dialog" aria-label="Опрос после упражнения">
+          <div class="grab-handle"></div>
+          <h2 class="t-title">Жим штанги лёжа · как прошло?</h2>
+
+          <div class="field-group">
+            <div class="segmented" role="group" aria-label="Усилие">
+              <button class="seg-btn" type="button">С запасом</button>
+              <button class="seg-btn" type="button">Почти</button>
+              <button class="seg-btn is-active" type="button">До отказа</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="feel-slider">Чувствительность мышц (1-5)</label>
+              <span class="t-mono" id="feel-val" style="font-size:0.875rem;color:var(--text);">4 / 5</span>
+            </div>
+            <input class="slider-input" id="feel-slider" type="range" min="1" max="5" value="4">
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <span class="field-label">Дискомфорт или боль?</span>
+            </div>
+            <div class="segmented" role="group" aria-label="Дискомфорт или боль">
+              <button class="seg-btn is-active" type="button">Нет</button>
+              <button class="seg-btn" type="button">Да</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <input class="text-input" type="text" placeholder="Например: локоть слева" aria-label="Комментарий о дискомфорте">
+          </div>
+
+          <div class="sheet-actions">
+            <button class="btn-primary" type="button">Сохранить и закрыть упражнение</button>
+            <button class="btn-text" type="button">Пропустить опрос</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BRAND FRAME -->
+  <section class="frame-unit" aria-label="Бренд-фрейм">
+    <div class="frame-caption">
+      <span class="frame-caption-name">Знак и иконка</span>
+      <span class="frame-caption-num">BRAND</span>
+    </div>
+    <div class="brand-frame">
+      <div>
+        <div class="brand-block">
+          <h2 class="t-label">МОНОГРАММА «П» · ТЁМНЫЙ ФОН</h2>
+          <div class="brand-sizes">
+            <div class="brand-size-item">
+              <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-label="Знак 96px">
+                <line x1="5" y1="4" x2="5" y2="20"/>
+                <line x1="19" y1="4" x2="19" y2="20"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="9" y1="5" x2="9" y2="9"/>
+                <line x1="15" y1="5" x2="15" y2="9"/>
+              </svg>
+              <span class="brand-size-lbl">96 px</span>
+            </div>
+            <div class="brand-size-item">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-label="Знак 32px">
+                <line x1="5" y1="4" x2="5" y2="20"/>
+                <line x1="19" y1="4" x2="19" y2="20"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="9" y1="5" x2="9" y2="9"/>
+                <line x1="15" y1="5" x2="15" y2="9"/>
+              </svg>
+              <span class="brand-size-lbl">32 px</span>
+            </div>
+            <div class="brand-size-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-label="Знак 16px">
+                <line x1="5" y1="4" x2="5" y2="20"/>
+                <line x1="19" y1="4" x2="19" y2="20"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="9" y1="5" x2="9" y2="9"/>
+                <line x1="15" y1="5" x2="15" y2="9"/>
+              </svg>
+              <span class="brand-size-lbl">16 px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-block-light" style="margin-top:16px;">
+          <h2 class="t-label" style="color:#6C7079;">МОНОГРАММА «П» · СВЕТЛЫЙ ФОН</h2>
+          <div class="brand-sizes">
+            <div class="brand-size-item">
+              <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-label="Знак 96px на светлом">
+                <line x1="5" y1="4" x2="5" y2="20"/>
+                <line x1="19" y1="4" x2="19" y2="20"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="9" y1="5" x2="9" y2="9"/>
+                <line x1="15" y1="5" x2="15" y2="9"/>
+              </svg>
+              <span class="brand-size-lbl">96 px</span>
+            </div>
+            <div class="brand-size-item">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-label="Знак 32px на светлом">
+                <line x1="5" y1="4" x2="5" y2="20"/>
+                <line x1="19" y1="4" x2="19" y2="20"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="9" y1="5" x2="9" y2="9"/>
+                <line x1="15" y1="5" x2="15" y2="9"/>
+              </svg>
+              <span class="brand-size-lbl">32 px</span>
+            </div>
+            <div class="brand-size-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-label="Знак 16px на светлом">
+                <line x1="5" y1="4" x2="5" y2="20"/>
+                <line x1="19" y1="4" x2="19" y2="20"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="9" y1="5" x2="9" y2="9"/>
+                <line x1="15" y1="5" x2="15" y2="9"/>
+              </svg>
+              <span class="brand-size-lbl">16 px</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="brand-block" style="margin-top:16px;">
+          <h2 class="t-label">ИКОНКА ПРИЛОЖЕНИЯ</h2>
+          <div class="app-icon-row">
+            <div class="app-icon-tile" aria-label="Иконка приложения Подход">
+              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+                <line x1="5" y1="4" x2="5" y2="20"/>
+                <line x1="19" y1="4" x2="19" y2="20"/>
+                <line x1="3" y1="7" x2="21" y2="7"/>
+                <line x1="9" y1="5" x2="9" y2="9"/>
+                <line x1="15" y1="5" x2="15" y2="9"/>
+              </svg>
+            </div>
+            <div>
+              <div class="t-heading">Подход</div>
+              <div style="font-size:0.8125rem;color:var(--text-2);margin-top:4px;">Сетка 24 px, штрих 2 px. Силовая рама с двумя насечками грифа.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-block">
+        <h2 class="t-label">МАРКЕРЫ ГРУПП · 6 PX</h2>
+        <div class="swatch-row">
+          <span class="swatch-chip"><span class="dot dot-chest"></span>Грудь</span>
+          <span class="swatch-chip"><span class="dot dot-back"></span>Спина</span>
+          <span class="swatch-chip"><span class="dot dot-legs"></span>Ноги</span>
+          <span class="swatch-chip"><span class="dot dot-shoulders"></span>Плечи</span>
+          <span class="swatch-chip"><span class="dot dot-arms"></span>Руки</span>
+          <span class="swatch-chip"><span class="dot dot-core"></span>Кор</span>
+          <span class="swatch-chip"><span class="dot dot-cardio"></span>Кардио</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="canvas-footer">
+  <span>Подход · дневник силовых тренировок</span>
+  <span>NikkDevelop · 2026</span>
+</footer>
+
+<script>
+  document.querySelectorAll('.set-check').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const done = btn.classList.toggle('is-done');
+      btn.setAttribute('aria-pressed', String(done));
+    });
+  });
+
+  document.querySelectorAll('.segmented').forEach((group) => {
+    group.addEventListener('click', (e) => {
+      const target = e.target.closest('.seg-btn');
+      if (!target) return;
+      group.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('is-active'));
+      target.classList.add('is-active');
+    });
+  });
+
+  const slider = document.getElementById('feel-slider');
+  const feelVal = document.getElementById('feel-val');
+  if (slider && feelVal) {
+    slider.addEventListener('input', () => {
+      feelVal.textContent = slider.value + ' / 5';
+    });
+  }
+</script>
+</body>
+</html>

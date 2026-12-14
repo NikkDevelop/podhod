@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e1014">
+<title>Подход - дневник силовых тренировок</title>
+<style>
+  :root{
+    --bg:#0e1014; --card:#171a20; --card2:#1f232b; --line:#2a2f3a;
+    --text:#eef1f5; --muted:#8f97a6; --accent:#c8f560; --accent-ink:#1a2205;
+    --blue:#6ee7ff; --red:#ff7a7a; --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; font-size:15px; line-height:1.45}
+  button,input,select,textarea{font:inherit; color:inherit}
+  button{cursor:pointer; border:none; background:none}
+  .app{max-width:560px; margin:0 auto; padding:0 16px 96px; min-height:100vh}
+  @media (min-width:900px){
+    body{background:#0a0c10}
+    .app{background:var(--bg); box-shadow:0 0 0 1px #1b1f27, 0 24px 80px rgba(0,0,0,.6); padding-bottom:110px}
+  }
+  header.top{display:flex; align-items:center; justify-content:space-between; padding:18px 0 10px}
+  .brand{display:flex; align-items:center; gap:10px}
+  .logo{width:32px; height:32px; border-radius:10px; background:var(--accent); color:var(--accent-ink);
+    display:grid; place-items:center; font-weight:800; font-size:17px}
+  .brand h1{font-size:17px; margin:0; letter-spacing:.2px}
+  .brand small{display:block; color:var(--muted); font-size:11px; font-weight:500; letter-spacing:.4px; text-transform:uppercase}
+  .icon-btn{width:38px; height:38px; border-radius:12px; background:var(--card); border:1px solid var(--line);
+    display:grid; place-items:center; font-size:16px; color:var(--muted)}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px; margin-bottom:12px}
+  .card.tight{padding:12px}
+  .row{display:flex; align-items:center; gap:10px}
+  .row.between{justify-content:space-between}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .tiny{font-size:11.5px}
+  .h2{font-size:13px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); margin:22px 0 10px; font-weight:600}
+  .btn{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:11px 14px; font-weight:600; font-size:14px}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .btn.ghost{background:transparent}
+  .btn.danger{color:var(--red)}
+  .btn.block{display:block; width:100%; text-align:center}
+  .btn.lg{padding:15px 18px; font-size:15.5px}
+  .btn:active{transform:scale(.985)}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .chip{display:inline-flex; align-items:center; gap:6px; background:var(--card2); border:1px solid var(--line);
+    border-radius:999px; padding:6px 11px; font-size:12.5px; color:var(--muted)}
+  .chip.on{background:rgba(200,245,96,.14); border-color:rgba(200,245,96,.45); color:var(--accent)}
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .stat{background:var(--card2); border-radius:12px; padding:12px; border:1px solid var(--line)}
+  .stat b{display:block; font-size:20px; line-height:1.2}
+  .stat span{font-size:11.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px}
+  /* bottom nav */
+  nav.tabs{position:fixed; left:0; right:0; bottom:0; background:rgba(14,16,20,.96); backdrop-filter:blur(12px);
+    border-top:1px solid var(--line); padding:6px 0 calc(6px + env(safe-area-inset-bottom)); z-index:40}
+  nav.tabs .inner{max-width:560px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr)}
+  nav.tabs button{display:flex; flex-direction:column; align-items:center; gap:3px; padding:7px 0; color:var(--muted); font-size:11px}
+  nav.tabs button .ic{font-size:17px; line-height:1}
+  nav.tabs button.on{color:var(--accent)}
+  /* exercise cards */
+  .ex{border:1px solid var(--line); border-radius:14px; background:var(--card); margin-bottom:12px; overflow:hidden}
+  .ex-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; padding:14px 14px 10px}
+  .ex-head h3{margin:0; font-size:15.5px}
+  .ex.done .ex-head h3{color:var(--muted)}
+  .sets{padding:0 14px}
+  .set{display:grid; grid-template-columns:26px 1fr 1fr 38px; gap:8px; align-items:center; padding:6px 0}
+  .set .num{color:var(--muted); font-size:12.5px; text-align:center}
+  .set input{width:100%; background:var(--card2); border:1px solid var(--line); border-radius:10px;
+    padding:9px 10px; text-align:center; font-variant-numeric:tabular-nums}
+  .set input:focus{outline:none; border-color:rgba(200,245,96,.5)}
+  .set .tick{width:34px; height:34px; border-radius:10px; border:1px solid var(--line); background:var(--card2);
+    color:var(--muted); font-size:15px}
+  .set .tick.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .set-head{display:grid; grid-template-columns:26px 1fr 1fr 38px; gap:8px; padding:0 14px; font-size:10.5px;
+    text-transform:uppercase; letter-spacing:.6px; color:var(--muted); text-align:center}
+  .set-head span:first-child{text-align:center}
+  .ex-foot{display:flex; gap:8px; padding:10px 14px 14px; flex-wrap:wrap}
+  .ex-foot .btn{padding:8px 12px; font-size:13px}
+  .badge{font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px}
+  .badge.good{color:var(--accent); border-color:rgba(200,245,96,.4)}
+  .badge.warn{color:#ffb86b; border-color:rgba(255,184,107,.35)}
+  .empty{padding:26px 10px; text-align:center; color:var(--muted); font-size:13.5px}
+  /* timer bar */
+  .timerbar{position:fixed; left:0; right:0; bottom:calc(64px + env(safe-area-inset-bottom)); z-index:45;
+    display:flex; justify-content:center; pointer-events:none}
+  .timerbar .box{pointer-events:auto; background:var(--accent); color:var(--accent-ink); border-radius:14px;
+    padding:9px 12px; display:flex; align-items:center; gap:12px; font-weight:700; box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .timerbar .box button{color:var(--accent-ink); font-weight:700; font-size:12.5px; border-radius:8px;
+    padding:4px 8px; background:rgba(0,0,0,.12)}
+  /* sheet */
+  .overlay{position:fixed; inset:0; background:rgba(4,6,9,.6); z-index:60; display:flex; align-items:flex-end; justify-content:center}
+  .sheet{width:100%; max-width:560px; background:var(--card); border-radius:20px 20px 0 0; border-top:1px solid var(--line);
+    padding:16px 16px calc(20px + env(safe-area-inset-bottom)); max-height:88vh; overflow:auto}
+  .sheet h3{margin:2px 0 12px; font-size:17px}
+  .sheet .grab{width:38px; height:4px; background:var(--line); border-radius:99px; margin:0 auto 12px}
+  .field{margin-bottom:12px}
+  .field label{display:block; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:6px}
+  .field input[type=text],.field input[type=number],.field input[type=time],.field input[type=date],.field select,.field textarea{
+    width:100%; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:11px 12px}
+  .field textarea{min-height:72px; resize:vertical}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none; border-color:rgba(200,245,96,.5)}
+  .segmented{display:flex; gap:6px; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:4px}
+  .segmented button{flex:1; padding:8px; border-radius:9px; font-size:13px; color:var(--muted)}
+  .segmented button.on{background:var(--accent); color:var(--accent-ink); font-weight:700}
+  .search{width:100%; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px}
+  .search:focus{outline:none; border-color:rgba(200,245,96,.5)}
+  .list{border:1px solid var(--line); border-radius:12px; overflow:hidden; margin-top:8px}
+  .list button{display:flex; justify-content:space-between; align-items:center; width:100%; padding:12px;
+    text-align:left; border-bottom:1px solid var(--line); background:var(--card2)}
+  .list button:last-child{border-bottom:none}
+  .list button:active{background:#252a33}
+  .list .meta{font-size:11.5px; color:var(--muted)}
+  /* history */
+  .sess{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:13px 0; border-bottom:1px solid var(--line)}
+  .sess:last-child{border-bottom:none}
+  .sess .d{font-weight:600}
+  .hist-item{padding:12px 0; border-bottom:1px solid var(--line)}
+  .hist-item:last-child{border-bottom:none}
+  .hist-set{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .back{display:inline-flex; align-items:center; gap:6px; color:var(--muted); font-size:13px; margin:6px 0 12px}
+  table.mini{width:100%; border-collapse:collapse; font-size:13px}
+  table.mini th{text-align:left; font-weight:600; color:var(--muted); font-size:11px; text-transform:uppercase;
+    letter-spacing:.5px; padding:6px 4px; border-bottom:1px solid var(--line)}
+  table.mini td{padding:7px 4px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums}
+  .bar{height:8px; border-radius:99px; background:var(--card2); overflow:hidden}
+  .bar > i{display:block; height:100%; background:var(--accent)}
+  footer.foot{color:var(--muted); font-size:11.5px; text-align:center; padding:22px 0 8px; letter-spacing:.3px}
+  .sched-row{display:grid; grid-template-columns:44px 1fr 1fr; gap:8px; align-items:center; margin-bottom:8px}
+  .sched-row .dn{font-size:13px; color:var(--muted)}
+  .sched-row input[type=time]{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:8px 6px; width:100%; font-size:13px}
+  .sched-row.off{opacity:.4}
+  .sched-row button.toggle{font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:8px; padding:5px 6px}
+  .sched-row button.toggle.on{color:var(--accent-ink); background:var(--accent); border-color:var(--accent)}
+  .tag{font-size:10.5px; color:var(--muted); background:var(--card2); border-radius:6px; padding:1px 6px}
+  .dot{width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:7px; vertical-align:middle}
+  nav.tabs .ic svg{width:19px; height:19px; display:block}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<div id="timerbar"></div>
+<script>
+"use strict";
+
+/* ============ Данные ============ */
+
+const DB_KEY = "podhod.v1";
+const APP_VERSION = "0.1";
+
+const GROUPS = ["Грудь","Спина","Ноги","Плечи","Руки","Пресс","Кардио"];
+const GROUPS_COLOR = {"Грудь":"#f48fb1","Спина":"#90caf9","Ноги":"#a5d6a7","Плечи":"#ffcc80","Руки":"#ce93d8","Пресс":"#80cbc4","Кардио":"#ef9a9a"};
+const groupDot = (g) => '<span class="dot" style="background:' + (GROUPS_COLOR[g] || "#8f97a6") + '"></span>';
+
+const SEED_EXERCISES = [
+  ["Жим штанги лёжа","Грудь","жим лежа bench press"],
+  ["Жим гантелей лёжа","Грудь",""],
+  ["Жим в наклоне 30°","Грудь","жим головой вверх"],
+  ["Жим штанги в наклоне","Грудь",""],
+  ["Разводка гантелей лёжа","Грудь","разведения"],
+  ["Кроссовер на блоке","Грудь","бабочка"],
+  ["Отжимания на брусьях","Грудь","брусья"],
+  ["Отжимания от пола","Грудь",""],
+  ["Жим в тренажёре Хаммер","Грудь","хаммер"],
+  ["Пуловер с гантелью","Грудь","пуловер"],
+  ["Подтягивания","Спина","турник"],
+  ["Тяга штанги в наклоне","Спина","тяга в наклоне"],
+  ["Тяга гантели одной рукой","Спина",""],
+  ["Тяга верхнего блока","Спина","вертикальная тяга"],
+  ["Тяга горизонтального блока","Спина",""],
+  ["Становая тяга","Спина","deadlift"],
+  ["Румынская тяга","Ноги","румынка"],
+  ["Тяга Т-грифа","Спина","т-гриф"],
+  ["Шраги со штангой","Спина","трапеции"],
+  ["Гиперэкстензия","Спина",""],
+  ["Австралийские подтягивания","Спина",""],
+  ["Приседания со штангой","Ноги","присед squat"],
+  ["Фронтальные приседания","Ноги","фронт присед"],
+  ["Жим ногами","Ноги","платформа"],
+  ["Гакк-приседания","Ноги","гакк"],
+  ["Болгарский выпад","Ноги","болгарский сплит"],
+  ["Выпады с гантелями","Ноги",""],
+  ["Сгибание ног лёжа","Ноги","бицепс бедра"],
+  ["Разгибание ног в тренажёре","Ноги","квадрицепс"],
+  ["Подъём на носки стоя","Ноги","икры"],
+  ["Ягодичный мост","Ноги",""],
+  ["Хип-траст","Ноги","hip thrust"],
+  ["Зашагивания на платформу","Ноги",""],
+  ["Приседания в Смите","Ноги","смит"],
+  ["Жим штанги стоя","Плечи","армейский жим"],
+  ["Жим гантелей сидя","Плечи",""],
+  ["Махи гантелями в стороны","Плечи","средняя дельта"],
+  ["Махи в наклоне на заднюю дельту","Плечи","задняя дельта"],
+  ["Тяга к подбородку","Плечи","протяжка"],
+  ["Жим Арнольда","Плечи",""],
+  ["Face pull","Плечи","тяга к лицу"],
+  ["Подъём штанги на бицепс","Руки","бицепс"],
+  ["Подъём гантелей на бицепс","Руки","бицепс"],
+  ["Молотки","Руки","хаммеры"],
+  ["Подъём на скамье Скотта","Руки","скотт"],
+  ["Концентрированный подъём","Руки",""],
+  ["Французский жим","Руки","трицепс"],
+  ["Разгибание на блоке","Руки","трицепс блок"],
+  ["Отжимания узким хватом","Руки","трицепс отжимания"],
+  ["Разгибание гантели из-за головы","Руки",""],
+  ["Сгибание в блоке","Руки","бицепс блок"],
+  ["Скручивания","Пресс","качать пресс"],
+  ["Подъём ног в висе","Пресс",""],
+  ["Планка","Пресс",""],
+  ["Боковая планка","Пресс",""],
+  ["Ролик для пресса","Пресс",""],
+  ["Кабельные скручивания","Пресс",""],
+  ["Велосипед","Пресс",""],
+  ["Беговая дорожка","Кардио","бег"],
+  ["Велотренажёр","Кардио","велосипед"],
+  ["Эллипс","Кардио","эллиптический"],
+  ["Гребной тренажёр","Кардио","гребля"],
+  ["Скакалка","Кардио",""],
+  ["Ходьба в горку","Кардио","дорожка ходьба"]
+];
+
+/* ============ Утилиты ============ */
+
+const uid = () => Math.random().toString(36).slice(2, 10);
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function todayISO(){ const d = new Date(); return d.toISOString().slice(0,10); }
+function humanDate(iso){
+  const [y,m,d] = iso.split("-").map(Number);
+  const dd = new Date(y, m-1, d);
+  const wd = ["Вс","Пн","Вт","Ср","Чт","Пт","Сб"][dd.getDay()];
+  return wd + ", " + String(d).padStart(2,"0") + "." + String(m).padStart(2,"0");
+}
+function monthLabel(iso){
+  const months = ["январь","февраль","март","апрель","май","июнь","июль","август","сентябрь","октябрь","ноябрь","декабрь"];
+  const [y, m] = iso.split("-").map(Number);
+  return months[m-1] + " " + y;
+}
+function hhmm(ms){
+  const s = Math.max(0, Math.floor(ms/1000));
+  const h = Math.floor(s/3600), mm = Math.floor((s%3600)/60), ss = s%60;
+  return h > 0 ? h + ":" + String(mm).padStart(2,"0") + ":" + String(ss).padStart(2,"0")
+               : String(mm).padStart(2,"0") + ":" + String(ss).padStart(2,"0");
+}
+function mmss(sec){
+  const m = Math.floor(sec/60), s = Math.max(0, Math.round(sec%60));
+  return String(m).padStart(2,"0") + ":" + String(s).padStart(2,"0");
+}
+const num = (v) => { const n = parseFloat(String(v).replace(",", ".")); return isNaN(n) ? 0 : n; };
+function volumeOf(item){ return item.sets.reduce((s,x) => s + num(x.w) * num(x.r), 0); }
+function bestSet(item){
+  return item.sets.reduce((best,x) => {
+    if (!num(x.w)) return best;
+    if (!best || num(x.w) > num(best.w)) return best = x;
+    return best;
+  }, null);
+}
+function epley(w, r){ return r > 0 ? w * (1 + r/30) : 0; }
+function sessionVolume(s){ return s.items.reduce((sum,it) => sum + volumeOf(it), 0); }
+function sessionSets(s){ return s.items.reduce((n,it) => n + it.sets.filter(x => x.done).length, 0); }
+function plural(n, one, few, many){
+  const a = Math.abs(n) % 100, b = a % 10;
+  if (a > 10 && a < 20) return many;
+  if (b > 1 && b < 5) return few;
+  if (b === 1) return one;
+  return many;
+}
+const exWord = (n) => n + " " + plural(n, "упражнение", "упражнения", "упражнений");
+const setWord = (n) => n + " " + plural(n, "подход", "подхода", "подходов");
+
+function fmtNum(n){
+  const r = Math.round(n * 10) / 10;
+  return String(r).replace(".", ",");
+}
+
+/* ============ Хранилище ============ */
+
+function freshId(){ return uid(); }
+
+function seedDB(){
+  const exercises = SEED_EXERCISES.map(([name, group, alt]) => ({id: freshId(), name, group, alt: alt || "", custom: false}));
+  const byName = (prefix) => {
+    const ex = exercises.find(e => e.name.startsWith(prefix));
+    return ex ? ex.id : null;
+  };
+  const template = (name, list) => ({
+    id: freshId(),
+    name,
+    items: list.filter(([prefix]) => byName(prefix)).map(([prefix, sets]) => ({exId: byName(prefix), sets}))
+  });
+  return {
+    version: APP_VERSION,
+    exercises,
+    sessions: [],
+    templates: [
+      template("Верх тела", [["Жим штанги лёжа", 4], ["Тяга верхнего блока", 4], ["Махи гантелями в стороны", 3], ["Подъём штанги на бицепс", 3]]),
+      template("Низ тела", [["Приседания со штангой", 5], ["Жим ногами", 3], ["Сгибание ног лёжа", 3], ["Подъём на носки стоя", 3]])
+    ],
+    schedule: [1,2,3,4,5,6,7].map((dow) => ({dow, on: false, from:"18:00", to:"19:30", title:""})),
+    settings: {rest: 120, unit: "kg"}
+  };
+}
+
+function loadDB(){
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if (!raw) return seedDB();
+    const db = JSON.parse(raw);
+    if (!db || !Array.isArray(db.exercises)) return seedDB();
+    db.sessions = db.sessions || [];
+    db.templates = db.templates || [];
+    db.schedule = db.schedule || [];
+    db.settings = Object.assign({rest:120, unit:"kg"}, db.settings || {});
+    return db;
+  } catch (e) {
+    return seedDB();
+  }
+}
+let storageError = null;
+function saveDB(){
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); storageError = null; }
+  catch(e){ storageError = String((e && e.message) || e); }
+}
+
+let db = loadDB();
+
+/* состояние интерфейса */
+const ui = {
+  tab: "home",
+  activeId: null,
+  sessionView: null,
+  sheet: null,
+  exQuery: "",
+  sheetQuery: "",
+  group: "",
+  progressEx: null,
+  feedbackIndex: null
+};
+
+/* восстановление незавершённой тренировки */
+(function restoreActive(){
+  const last = db.sessions.filter(s => !s.end);
+  if (last.length) ui.activeId = last[last.length-1].id;
+})();
+
+/* ============ Вычисления над сессией ============ */
+
+const getSession = (id) => db.sessions.find(s => s.id === id) || null;
+const activeSession = () => ui.activeId ? getSession(ui.activeId) : null;
+const getExercise = (id) => db.exercises.find(e => e.id === id) || null;
+
+function lastSetsFor(exId, exceptSessionId){
+  for (let i = db.sessions.length - 1; i >= 0; i--){
+    const s = db.sessions[i];
+    if (s.id === exceptSessionId) continue;
+    for (let j = s.items.length - 1; j >= 0; j--){
+      if (s.items[j].exId === exId) return s.items[j].sets.filter(x => x.done || num(x.w) || num(x.r));
+    }
+  }
+  return [];
+}
+
+function personalRecord(exId, exceptSessionId){
+  let best = null;
+  for (const s of db.sessions){
+    if (s.id === exceptSessionId) continue;
+    for (const it of s.items){
+      if (it.exId !== exId) continue;
+      for (const x of it.sets){
+        if (!num(x.w)) continue;
+        const e = {w: num(x.w), r: num(x.r), date: s.date, one: epley(num(x.w), num(x.r))};
+        if (!best || e.one > best.one) best = e;
+      }
+    }
+  }
+  return best;
+}
+
+/* ============ Действия над тренировкой ============ */
+
+function startSession(templateId){
+  const tmpl = templateId ? db.templates.find(t => t.id === templateId) : null;
+  const s = {
+    id: freshId(),
+    date: todayISO(),
+    start: new Date().toISOString(),
+    end: null,
+    note: "",
+    template: tmpl ? tmpl.name : "",
+    items: []
+  };
+  if (tmpl) for (const t of tmpl.items) addItemTo(s, t.exId, t.sets || 3);
+  db.sessions.push(s);
+  ui.activeId = s.id;
+  ui.tab = "workout";
+  saveDB(); render();
+}
+
+function addItemTo(session, exId, setsCount){
+  const ex = getExercise(exId);
+  const prev = lastSetsFor(exId, session.id);
+  const sets = [];
+  const n = setsCount || 3;
+  for (let i = 0; i < n; i++){
+    const p = prev[i] || {};
+    sets.push({w: p.w != null ? String(p.w) : "", r: p.r != null ? String(p.r) : "", done: false});
+  }
+  session.items.push({
+    exId, name: ex ? ex.name : "Упражнение", group: ex ? ex.group : "",
+    sets, feedback: null
+  });
+}
+
+function addItemNow(exId){
+  const s = activeSession();
+  if (!s) return;
+  addItemTo(s, exId, 3);
+  saveDB();
+  ui.sheet = null;
+  render();
+}
+
+function createCustomExercise(name, group){
+  const ex = {id: freshId(), name: name.trim(), group: group || "Грудь", alt: "", custom: true};
+  db.exercises.push(ex);
+  saveDB();
+  return ex;
+}
+
+function removeSessionItem(s, idx){
+  s.items.splice(idx, 1);
+}
+
+/* ============ Таймер отдыха ============ */
+
+const timer = {endsAt: 0, total: 0, active: false};
+
+function startRest(seconds){
+  const dur = seconds || db.settings.rest || 120;
+  timer.endsAt = Date.now() + dur * 1000;
+  timer.total = dur;
+  timer.active = true;
+  renderTimerBar();
+}
+function stopRest(){
+  timer.active = false;
+  renderTimerBar();
+}
+function addRest(sec){
+  if (!timer.active) return;
+  timer.endsAt += sec * 1000;
+  timer.total += sec;
+  renderTimerBar();
+}
+
+function beep(){
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = "sine"; o.frequency.value = 880;
+    g.gain.value = 0.001;
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime;
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+    o.start(t); o.stop(t + 0.62);
+    setTimeout(() => ctx.close(), 900);
+  } catch(e){}
+}
+
+function tick(){
+  if (timer.active){
+    const left = (timer.endsAt - Date.now()) / 1000;
+    if (left <= 0){
+      timer.active = false;
+      beep();
+      if (navigator.vibrate) navigator.vibrate([180, 90, 180]);
+      renderTimerBar();
+    } else {
+      const el = document.getElementById("rest-left");
+      if (el) el.textContent = mmss(left);
+      else renderTimerBar();
+    }
+  }
+  const el = document.getElementById("elapsed");
+  const s = activeSession();
+  if (el && s) el.textContent = hhmm(Date.now() - new Date(s.start).getTime());
+}
+
+function renderTimerBar(){
+  const box = $("#timerbar");
+  if (!timer.active){ box.innerHTML = ""; return; }
+  const left = Math.max(0, (timer.endsAt - Date.now()) / 1000);
+  box.innerHTML = '<div class="timerbar"><div class="box">' +
+    '<span>Отдых</span><span id="rest-left" style="font-variant-numeric:tabular-nums">' + mmss(left) + '</span>' +
+    '<button data-act="timer-add" data-arg="15">+15с</button>' +
+    '<button data-act="timer-stop">Пропустить</button>' +
+    '</div></div>';
+}
+
+/* ============ Рендер: каркас ============ */
+
+function render(opts){
+  const keep = opts && opts.keepScroll ? window.scrollY : 0;
+  $("#app").innerHTML = headerHTML() + mainHTML() + footerHTML() + navHTML();
+  if (keep) window.scrollTo(0, keep);
+  renderSheet();
+  renderTimerBar();
+}
+
+function headerHTML(){
+  const s = activeSession();
+  const right = s
+    ? '<div class="row" style="gap:8px"><span class="chip on" id="elapsed">' + hhmm(Date.now() - new Date(s.start).getTime()) + '</span>' +
+      '<button class="icon-btn" data-act="go-settings">⚙</button></div>'
+    : '<button class="icon-btn" data-act="go-settings">⚙</button>';
+  return '<header class="top"><div class="brand"><div class="logo">П</div><div>' +
+    '<h1>Подход</h1><small>дневник силовых тренировок</small></div></div>' + right + '</header>';
+}
+
+function footerHTML(){
+  return '<footer class="foot">NikkDevelop · прототип 0.1</footer>';
+}
+
+function navHTML(){
+  const ic = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/></svg>',
+    history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 7h12M8 12h12M8 17h8M4 7h.01M4 12h.01M4 17h.01"/></svg>',
+    exercises: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/></svg>',
+    progress: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M7.5 15.5l3.5-4.5 3 3 4-5.5"/></svg>'
+  };
+  const items = [["home","Сегодня"],["history","История"],["exercises","Упражнения"],["progress","Прогресс"]];
+  return '<nav class="tabs"><div class="inner">' + items.map(([id,label]) =>
+    '<button class="' + (ui.tab === id ? "on" : "") + '" data-act="tab" data-arg="' + id + '">' +
+    '<span class="ic">' + ic[id] + '</span>' + label + '</button>').join("") + '</div></nav>';
+}
+
+function mainHTML(){
+  if (ui.tab === "home") return homeHTML();
+  if (ui.tab === "workout") return workoutHTML();
+  if (ui.tab === "history") return ui.sessionView ? sessionDetailHTML(getSession(ui.sessionView)) : historyHTML();
+  if (ui.tab === "exercises") return exercisesHTML();
+  if (ui.tab === "progress") return progressHTML();
+  if (ui.tab === "settings") return settingsHTML();
+  return homeHTML();
+}
+
+/* ============ Экран: Сегодня ============ */
+
+function homeHTML(){
+  const s = activeSession();
+  const lastFinished = db.sessions.filter(x => x.end).slice(-1)[0];
+  let html = "";
+
+  if (s){
+    const vol = sessionVolume(s);
+    const done = sessionSets(s);
+    html += '<div class="card"><div class="row between"><div><div class="h2" style="margin:0 0 6px">Идёт тренировка</div>' +
+      '<div class="muted small">' + exWord(s.items.length) + ' · ' + setWord(done) + ' · ' + fmtNum(vol) + ' кг тоннаж</div></div>' +
+      '<button class="btn primary" data-act="tab" data-arg="workout">Открыть</button></div>' +
+      '<div class="row" style="gap:8px;margin-top:14px"><button class="btn block" data-act="finish-workout">Закончить</button></div></div>';
+  } else {
+    html += '<div class="card"><div class="h2" style="margin:0 0 8px">Новая тренировка</div>' +
+      '<button class="btn primary block lg" data-act="start-empty">Начать пустую</button>';
+    if (db.templates.length){
+      html += '<div class="chips" style="margin-top:12px">' + db.templates.map(t =>
+        '<button class="chip" data-act="start-template" data-arg="' + t.id + '">' + esc(t.name) +
+        (t.items.length ? ' · ' + t.items.length : '') + '</button>').join("") + '</div>';
+    }
+    html += '</div>';
+  }
+
+  const sched = db.schedule.filter(x => x.on);
+  html += '<div class="h2">Расписание</div><div class="card tight"><div class="chips">' +
+    (sched.length ? sched.map(x => '<span class="chip' + (x.dow === ((new Date().getDay()+6)%7)+1 ? ' on' : '') + '">' +
+      ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][x.dow-1] + ' ' + x.from + '-' + x.to + (x.title ? ' · ' + esc(x.title) : '') + '</span>').join("")
+      : '<span class="muted small">Пока не задано</span>') +
+    '</div><button class="btn block" style="margin-top:12px" data-act="go-settings">Настроить дни и время</button></div>';
+
+  if (lastFinished){
+    html += '<div class="h2">Прошлая тренировка</div><div class="card">' +
+      '<div class="row between"><div><b>' + humanDate(lastFinished.date) + '</b>' +
+      '<div class="muted small">' + exWord(lastFinished.items.length) + ' · ' + fmtNum(sessionVolume(lastFinished)) + ' кг</div></div>' +
+      '<button class="btn ghost" data-act="open-session" data-arg="' + lastFinished.id + '">Смотреть</button></div></div>';
+  }
+
+  const week = db.sessions.filter(x => x.end && (Date.now() - new Date(x.start).getTime()) < 7*86400000);
+  html += '<div class="h2">За 7 дней</div><div class="grid2">' +
+    '<div class="stat"><b>' + week.length + '</b><span>' + plural(week.length, "тренировка", "тренировки", "тренировок") + '</span></div>' +
+    '<div class="stat"><b>' + fmtNum(week.reduce((a,x) => a + sessionVolume(x), 0)) + '</b><span>кг тоннаж</span></div>' +
+    '</div>';
+
+  return html;
+}
+
+/* ============ Экран: активная тренировка ============ */
+
+function workoutHTML(){
+  const s = activeSession();
+  if (!s) return '<div class="empty">Нет активной тренировки.<br><br>' +
+    '<button class="btn primary" data-act="start-empty">Начать</button></div>';
+
+  let html = '<div class="row between" style="margin:4px 0 12px">' +
+    '<div class="muted small">' + humanDate(s.date) + (s.template ? ' · ' + esc(s.template) : '') + '</div>' +
+    '<button class="btn ghost small" data-act="finish-workout">Закончить</button></div>';
+
+  if (!s.items.length){
+    html += '<div class="empty">Добавь первое упражнение</div>';
+  } else {
+    s.items.forEach((it, i) => { html += itemCardHTML(it, i, s.id); });
+  }
+
+  html += '<button class="btn primary block lg" data-act="open-add" style="margin-top:6px">+ Упражнение</button>';
+  html += '<div class="card" style="margin-top:14px"><div class="field" style="margin:0"><label>Заметка к тренировке</label>' +
+    '<textarea data-inp="session-note" placeholder="Самочувствие, зал, настрой...">' + esc(s.note || "") + '</textarea></div></div>';
+  return html;
+}
+
+function itemCardHTML(it, i, sessionId){
+  const vol = volumeOf(it);
+  const pr = personalRecord(it.exId, sessionId);
+  const bestNow = bestSet(it);
+  const isPR = !!(pr && bestNow && (num(bestNow.w) > pr.w || (num(bestNow.w) === pr.w && num(bestNow.r) >= pr.r)));
+  const fb = it.feedback;
+
+  let html = '<div class="ex' + (it.done ? ' done' : '') + '">' +
+    '<div class="ex-head"><div><h3>' + esc(it.name) + '</h3>' +
+    '<div class="row" style="gap:6px;margin-top:4px">' +
+      '<span class="badge">' + esc(it.group) + '</span>' +
+      (isPR ? '<span class="badge good">рекорд</span>' : '') +
+      (it.done ? '<span class="badge good">готово</span>' : '') +
+      (fb ? '<span class="badge warn">оценка ' + fb.soreness + '/5</span>' : '') +
+    '</div></div>' +
+    '<button class="icon-btn" data-act="remove-item" data-arg="' + i + '" title="Убрать">✕</button></div>';
+
+  if (it.sets.length){
+    html += '<div class="set-head"><span>№</span><span>вес</span><span>повт.</span><span></span></div><div class="sets">';
+    it.sets.forEach((x, si) => {
+      html += '<div class="set"><div class="num">' + (si+1) + '</div>' +
+        '<input type="number" inputmode="decimal" step="any" value="' + esc(x.w) + '" placeholder="-" ' +
+          'data-inp="set-w" data-i="' + i + '" data-s="' + si + '">' +
+        '<input type="number" inputmode="numeric" step="1" value="' + esc(x.r) + '" placeholder="-" ' +
+          'data-inp="set-r" data-i="' + i + '" data-s="' + si + '">' +
+        '<button class="tick' + (x.done ? ' on' : '') + '" data-act="set-toggle" data-i="' + i + '" data-s="' + si + '">' + (x.done ? '✓' : '○') + '</button>' +
+        '</div>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="ex-foot">' +
+    '<button class="btn" data-act="add-set" data-arg="' + i + '">+ подход</button>' +
+    (it.sets.length > 1 ? '<button class="btn danger" data-act="remove-set" data-arg="' + i + '">- подход</button>' : '') +
+    '<button class="btn' + (it.done ? '' : ' primary') + '" data-act="open-feedback" data-arg="' + i + '">' +
+      (it.done ? 'Изменить оценку' : 'Упражнение готово') + '</button>' +
+    (vol ? '<span class="badge" style="align-self:center">' + fmtNum(vol) + ' кг</span>' : '') +
+    '</div></div>';
+  return html;
+}
+
+/* ============ Экран: история ============ */
+
+function historyHTML(){
+  const list = db.sessions.filter(s => s.end).slice().reverse();
+  if (!list.length) return '<div class="empty">Пока ни одной завершённой тренировки</div>';
+
+  const groups = [];
+  for (const s of list){
+    const label = monthLabel(s.date);
+    let g = groups[groups.length - 1];
+    if (!g || g.label !== label){ g = {label, items: []}; groups.push(g); }
+    g.items.push(s);
+  }
+
+  let html = '<div class="row between" style="margin:6px 0 4px"><div class="h2" style="margin:0">Тренировки</div>' +
+    '<span class="muted tiny">' + list.length + ' шт.</span></div>';
+
+  for (const g of groups){
+    html += '<div class="h2">' + g.label + '</div><div class="card">';
+    for (const s of g.items){
+      const dur = new Date(s.end) - new Date(s.start);
+      html += '<div class="sess" data-act="open-session" data-arg="' + s.id + '"><div>' +
+        '<div class="d">' + humanDate(s.date) + (s.template ? ' · ' + esc(s.template) : '') + '</div>' +
+        '<div class="muted small">' + exWord(s.items.length) + ' · ' + setWord(sessionSets(s)) + ' · ' + hhmm(dur) + '</div></div>' +
+        '<div style="text-align:right"><b>' + fmtNum(sessionVolume(s)) + '</b><div class="tiny muted">кг</div></div></div>';
+    }
+    html += '</div>';
+  }
+  return html;
+}
+
+function sessionDetailHTML(s){
+  if (!s) return '<div class="empty">Тренировка не найдена</div>';
+  const dur = s.end ? new Date(s.end) - new Date(s.start) : Date.now() - new Date(s.start);
+  let html = '<button class="back" data-act="close-session">← к истории</button>' +
+    '<div class="card"><div class="row between"><div><b style="font-size:17px">' + humanDate(s.date) + '</b>' +
+    '<div class="muted small">' + hhmm(dur) + (s.template ? ' · ' + esc(s.template) : '') + '</div></div>' +
+    '<div style="text-align:right"><b>' + fmtNum(sessionVolume(s)) + '</b><div class="tiny muted">кг тоннаж</div></div></div>' +
+    (s.note ? '<div class="muted small" style="margin-top:10px">' + esc(s.note) + '</div>' : '') + '</div>';
+
+  html += '<div class="card">';
+  s.items.forEach((it) => {
+    html += '<div class="hist-item"><div class="row between"><b>' + esc(it.name) + '</b>' +
+      '<span class="badge">' + esc(it.group) + '</span></div>';
+    html += '<div class="hist-set" style="margin-top:6px">' +
+      it.sets.map((x, i) => (i+1) + ') ' + (num(x.w) ? fmtNum(x.w) + ' кг × ' : '') + (num(x.r) ? num(x.r) : '-') +
+        (x.done ? ' ✓' : '')).join(' &nbsp;·&nbsp; ') + '</div>';
+    if (it.feedback){
+      const f = it.feedback;
+      html += '<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">' +
+        '<span class="badge">' + (f.failure === "yes" ? "до отказа" : f.failure === "almost" ? "почти до отказа" : "с запасом") + '</span>' +
+        '<span class="badge warn">чувствительность ' + f.soreness + '/5</span>' +
+        '<span class="badge' + (f.pain === "yes" ? ' warn' : '') + '">' + (f.pain === "yes" ? 'был дискомфорт' : 'без боли') + '</span>' +
+        (f.note ? '<span class="badge">' + esc(f.note) + '</span>' : '') +
+        '</div>';
+    }
+    html += '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+/* ============ Экран: упражнения ============ */
+
+function exercisesHTML(){
+  const q = ui.exQuery.toLowerCase().trim();
+  const list = db.exercises
+    .filter(e => (!ui.group || e.group === ui.group))
+    .filter(e => !q || (e.name + " " + e.alt).toLowerCase().includes(q));
+
+  let html = '<div class="field"><input class="search" id="ex-page-search" placeholder="Поиск упражнения" value="' + esc(ui.exQuery) + '"></div>';
+  html += '<div class="chips">' + ["", ...GROUPS].map(g =>
+    '<button class="chip' + (ui.group === g ? " on" : "") + '" data-act="filter-group" data-arg="' + g + '">' +
+    (g ? groupDot(g) + g : "Все") + '</button>').join("") + '</div>';
+
+  html += '<div class="card" style="margin-top:12px">';
+  if (!list.length){
+    html += '<div class="empty">Ничего не найдено</div>';
+  } else {
+    list.forEach(e => {
+      const pr = personalRecord(e.id);
+      html += '<div class="sess"><div><div class="d">' + esc(e.name) + '</div>' +
+        '<div class="muted small">' + e.group + (e.custom ? ' · своё' : '') +
+        (pr ? ' · лучший вес ' + fmtNum(pr.w) + ' кг × ' + fmtNum(pr.r) : '') + '</div></div>' +
+        (e.custom ? '<button class="icon-btn" data-act="del-exercise" data-arg="' + e.id + '">✕</button>' : '') +
+        '</div>';
+    });
+  }
+  html += '</div>';
+
+  html += '<button class="btn primary block" data-act="new-exercise">+ Своё упражнение</button>';
+  return html;
+}
+
+/* ============ Экран: прогресс ============ */
+
+function progressHTML(){
+  const used = [];
+  const seen = new Set();
+  for (const s of db.sessions) for (const it of s.items){
+    if (seen.has(it.exId)) continue;
+    seen.add(it.exId); used.push({id: it.exId, name: it.name});
+  }
+  if (!used.length) return '<div class="empty">Пока нет данных для графиков.<br>Проведи первую тренировку.</div>';
+
+  if (!ui.progressEx || !seen.has(ui.progressEx)) ui.progressEx = used[0].id;
+
+  const ex = used.find(u => u.id === ui.progressEx);
+  const points = [];
+  for (const s of db.sessions){
+    for (const it of s.items){
+      if (it.exId !== ui.progressEx) continue;
+      const b = bestSet(it);
+      if (!b) continue;
+      points.push({date: s.date, w: num(b.w), r: num(b.r), one: epley(num(b.w), num(b.r))});
+      break;
+    }
+  }
+  points.sort((a,b) => a.date.localeCompare(b.date));
+
+  let html = '<div class="field" style="margin-top:8px"><label>Упражнение</label><select data-inp="progress-ex">' +
+    used.map(u => '<option value="' + u.id + '"' + (u.id === ui.progressEx ? " selected" : "") + '>' + esc(u.name) + '</option>').join("") +
+    '</select></div>';
+
+  const best = points.reduce((b,p) => (!b || p.one > b.one ? p : b), null);
+  const first = points[0], last = points[points.length-1];
+  const delta = first && last ? last.one - first.one : 0;
+
+  html += '<div class="grid2" style="margin-bottom:12px">' +
+    '<div class="stat"><b>' + (best ? fmtNum(best.w) + ' кг' : '-') + '</b><span>лучший подход</span></div>' +
+    '<div class="stat"><b>' + (best ? Math.round(best.one) + ' кг' : '-') + '</b><span>расчётный 1ПМ</span></div>' +
+    '<div class="stat"><b>' + points.length + '</b><span>тренировок</span></div>' +
+    '<div class="stat"><b style="color:' + (delta >= 0 ? "var(--accent)" : "var(--red)") + '">' +
+      (delta >= 0 ? '+' : '') + Math.round(delta) + ' кг</b><span>динамика 1ПМ</span></div>' +
+    '</div>';
+
+  html += '<div class="card"><div class="h2" style="margin:0 0 8px">Расчётный 1ПМ по тренировкам</div>' +
+    chartSVG(points.map(p => ({label: p.date, value: p.one})), "кг") + '</div>';
+
+  html += '<div class="card"><div class="h2" style="margin:0 0 10px">Объём по группам, 30 дней</div>' + groupBarsHTML() + '</div>';
+  return html;
+}
+
+function chartSVG(points, unit){
+  if (points.length < 2) return '<div class="empty">Нужно минимум две тренировки с этим упражнением</div>';
+  const W = 520, H = 150, pad = 26;
+  const vals = points.map(p => p.value);
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = (max - min) || 1;
+  const xs = points.map((p, i) => pad + i * (W - pad*2) / (points.length - 1));
+  const ys = points.map(p => H - pad - ((p.value - min) / span) * (H - pad*2));
+  const path = xs.map((x, i) => (i ? "L" : "M") + x.toFixed(1) + " " + ys[i].toFixed(1)).join(" ");
+  const area = path + " L" + xs[xs.length-1].toFixed(1) + " " + (H-pad) + " L" + xs[0].toFixed(1) + " " + (H-pad) + " Z";
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block">' +
+    '<path d="' + area + '" fill="rgba(200,245,96,.12)"/>' +
+    '<path d="' + path + '" fill="none" stroke="#c8f560" stroke-width="2.5" stroke-linejoin="round"/>';
+  points.forEach((p, i) => {
+    svg += '<circle cx="' + xs[i].toFixed(1) + '" cy="' + ys[i].toFixed(1) + '" r="3.5" fill="#c8f560"/>';
+  });
+  svg += '<text x="' + pad + '" y="14" fill="#8f97a6" font-size="11" font-family="system-ui">' + Math.round(max) + ' ' + unit + '</text>';
+  svg += '<text x="' + pad + '" y="' + (H-6) + '" fill="#8f97a6" font-size="11" font-family="system-ui">' + Math.round(min) + ' ' + unit + '</text>';
+  svg += '</svg>';
+  return svg;
+}
+
+function groupBarsHTML(){
+  const since = Date.now() - 30*86400000;
+  const totals = {};
+  for (const s of db.sessions){
+    if (!s.end) continue;
+    if (new Date(s.start).getTime() < since) continue;
+    for (const it of s.items){
+      totals[it.group] = (totals[it.group] || 0) + volumeOf(it);
+    }
+  }
+  const entries = Object.entries(totals).sort((a,b) => b[1] - a[1]);
+  if (!entries.length) return '<div class="empty">Нет данных за месяц</div>';
+  const max = entries[0][1];
+  return entries.map(([g, v]) =>
+    '<div style="margin-bottom:10px"><div class="row between small" style="margin-bottom:4px">' +
+    '<span>' + groupDot(g) + esc(g) + '</span><span class="muted">' + fmtNum(v) + ' кг</span></div>' +
+    '<div class="bar"><i style="width:' + Math.max(4, (v/max*100)).toFixed(0) + '%"></i></div></div>').join("");
+}
+
+/* ============ Экран: настройки ============ */
+
+function settingsHTML(){
+  const dayNames = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+  let html = '<button class="back" data-act="tab" data-arg="home">← назад</button>';
+  if (storageError){
+    html += '<div class="card" style="border-color:rgba(255,122,122,.4)"><div class="small" style="color:var(--red)">' +
+      'Не удалось сохранить данные в этом браузере: ' + esc(storageError) +
+      '. Записи пропадут после перезагрузки страницы.</div></div>';
+  }
+  html += '<div class="card"><div class="h2" style="margin:0 0 10px">Отдых между подходами</div>' +
+    '<div class="chips">' + [60,90,120,150,180,240].map(v =>
+      '<button class="chip' + (db.settings.rest === v ? " on" : "") + '" data-act="set-rest" data-arg="' + v + '">' +
+      (v/60) + ' мин</button>').join("") + '</div></div>';
+
+  html += '<div class="card"><div class="h2" style="margin:0 0 10px">Дни тренировок и время</div>';
+  db.schedule.forEach((x, i) => {
+    html += '<div class="sched-row' + (x.on ? '' : ' off') + '">' +
+      '<button class="toggle' + (x.on ? ' on' : '') + '" data-act="sched-toggle" data-arg="' + i + '">' + dayNames[x.dow-1] + '</button>' +
+      '<input type="time" value="' + x.from + '" data-inp="sched-from" data-arg="' + i + '"' + (x.on ? '' : ' disabled') + '>' +
+      '<input type="time" value="' + x.to + '" data-inp="sched-to" data-arg="' + i + '"' + (x.on ? '' : ' disabled') + '>' +
+      '</div>';
+  });
+  html += '<div class="field" style="margin-bottom:0"><label>Название плана (необязательно)</label>' +
+    '<input type="text" placeholder="Например: пуш / пул / ноги" data-inp="sched-title"></div></div>';
+
+  html += '<div class="card"><div class="h2" style="margin:0 0 10px">Данные</div>' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+    '<button class="btn" data-act="export-json">Бэкап JSON</button>' +
+    '<button class="btn" data-act="export-csv">Экспорт CSV</button>' +
+    '<button class="btn" data-act="import-json">Импорт JSON</button>' +
+    '</div><input type="file" id="import-file" accept="application/json" class="hidden"></div>';
+
+  html += '<div class="card"><div class="h2" style="margin:0 0 6px">О приложении</div>' +
+    '<div class="small muted">Подход · прототип ' + APP_VERSION + '<br>Разработчик: NikkDevelop<br>' +
+    'Данные хранятся локально в браузере, ничего никуда не отправляется.</div>' +
+    '<button class="btn danger" style="margin-top:12px" data-act="wipe">Удалить все данные</button></div>';
+  return html;
+}
+
+/* ============ Шторки (sheets) ============ */
+
+function renderSheet(){
+  let box = document.getElementById("sheet-root");
+  if (!ui.sheet){
+    if (box) box.remove();
+    return;
+  }
+  if (!box){
+    box = document.createElement("div");
+    box.id = "sheet-root";
+    document.body.appendChild(box);
+  }
+  box.innerHTML = '<div class="overlay" data-act="close-sheet"><div class="sheet" data-stop="1">' +
+    '<div class="grab"></div>' + sheetContentHTML() + '</div></div>';
+}
+
+function sheetContentHTML(){
+  const s = ui.sheet;
+  if (s.type === "add-exercise") return addExerciseSheetHTML();
+  if (s.type === "feedback") return feedbackSheetHTML();
+  if (s.type === "new-exercise") return newExerciseSheetHTML();
+  if (s.type === "finish") return finishSheetHTML();
+  return "";
+}
+
+function filteredExercises(q){
+  const needle = q.toLowerCase().trim();
+  const score = (e) => {
+    const n = e.name.toLowerCase();
+    const a = (e.alt || "").toLowerCase();
+    if (!needle) return 2;
+    if (n.startsWith(needle)) return 0;
+    if (n.includes(needle)) return 1;
+    if (a.includes(needle)) return 2;
+    return 99;
+  };
+  return db.exercises
+    .map(e => ({e, sc: score(e)}))
+    .filter(x => x.sc < 99)
+    .sort((x,y) => x.sc - y.sc || x.e.name.localeCompare(y.e.name))
+    .slice(0, 40);
+}
+
+function addExerciseSheetHTML(){
+  const list = filteredExercises(ui.sheetQuery);
+  const q = ui.sheetQuery.trim();
+  let html = '<h3>Добавить упражнение</h3>' +
+    '<input class="search" id="ex-search" placeholder="Начни вводить название" value="' + esc(ui.sheetQuery) + '">' +
+    '<div id="ex-list" class="list">';
+  html += list.length
+    ? list.map(({e}) => '<button data-act="ex-add" data-arg="' + e.id + '"><span>' + esc(e.name) + '</span>' +
+        '<span class="meta">' + e.group + (e.custom ? ' · своё' : '') + '</span></button>').join("")
+    : '<div class="empty">Ничего не найдено</div>';
+  html += '</div>';
+  if (q){
+    const exact = db.exercises.some(e => e.name.toLowerCase() === q.toLowerCase());
+    if (!exact) html += '<button class="btn primary block" style="margin-top:12px" data-act="ex-create" data-arg="' +
+      esc(q) + '">Создать «' + esc(q) + '»</button>';
+  }
+  html += '<button class="btn ghost block" style="margin-top:8px" data-act="close-sheet">Закрыть</button>';
+  return html;
+}
+
+function newExerciseSheetHTML(){
+  return '<h3>Новое упражнение</h3>' +
+    '<div class="field"><label>Название</label><input type="text" id="new-ex-name" placeholder="Например: тяга в наклоне обратным хватом"></div>' +
+    '<div class="field"><label>Группа мышц</label><select id="new-ex-group">' +
+    GROUPS.map(g => '<option>' + g + '</option>').join("") + '</select></div>' +
+    '<button class="btn primary block" data-act="save-new-exercise">Добавить в справочник</button>' +
+    '<button class="btn ghost block" style="margin-top:8px" data-act="close-sheet">Отмена</button>';
+}
+
+function feedbackSheetHTML(){
+  const s = activeSession();
+  const it = s && s.items[ui.sheet.index];
+  if (!it) return '<h3>Упражнение не найдено</h3>';
+  const fb = it.feedback || {failure: "no", soreness: 3, pain: "no", note: ""};
+  return '<h3>' + esc(it.name) + ' · как прошло?</h3>' +
+    '<div class="field"><label>Дошёл до отказа?</label><div class="segmented" id="fb-failure">' +
+      [["no","С запасом"],["almost","Почти"],["yes","До отказа"]].map(([v,l]) =>
+        '<button class="' + (fb.failure === v ? "on" : "") + '" data-act="fb-failure" data-arg="' + v + '">' + l + '</button>').join("") +
+    '</div></div>' +
+    '<div class="field"><label>Чувствительность мышц (1-5)</label>' +
+      '<input type="range" min="1" max="5" step="1" value="' + fb.soreness + '" id="fb-soreness" style="width:100%">' +
+      '<div class="row between tiny muted"><span>легко</span><span id="fb-soreness-val">' + fb.soreness + ' / 5</span><span>очень тяжело</span></div>' +
+    '</div>' +
+    '<div class="field"><label>Дискомфорт или боль?</label><div class="segmented" id="fb-pain">' +
+      [["no","Нет"],["yes","Есть"]].map(([v,l]) =>
+        '<button class="' + (fb.pain === v ? "on" : "") + '" data-act="fb-pain" data-arg="' + v + '">' + l + '</button>').join("") +
+    '</div></div>' +
+    '<div class="field"><label>Заметка</label><input type="text" id="fb-note" placeholder="Например: локоть слева" value="' + esc(fb.note || "") + '"></div>' +
+    '<button class="btn primary block" data-act="save-feedback">Сохранить и закрыть упражнение</button>' +
+    '<button class="btn ghost block" style="margin-top:8px" data-act="skip-feedback">Пропустить опрос</button>';
+}
+
+function finishSheetHTML(){
+  const s = activeSession();
+  return '<h3>Закончить тренировку?</h3>' +
+    '<div class="muted small" style="margin-bottom:14px">' + (s ? exWord(s.items.length) + ' · ' +
+      fmtNum(sessionVolume(s)) + ' кг тоннаж' : '') + '</div>' +
+    '<div class="field"><label>Заметка</label><input type="text" id="finish-note" placeholder="Как самочувствие?" value="' +
+      esc(s ? (s.note || "") : "") + '"></div>' +
+    '<button class="btn primary block" data-act="confirm-finish">Сохранить тренировку</button>' +
+    '<button class="btn ghost block" style="margin-top:8px" data-act="close-sheet">Отмена</button>';
+}
+
+/* ============ События ============ */
+
+document.addEventListener("click", (ev) => {
+  const stop = ev.target.closest("[data-stop]");
+  const overlay = ev.target.closest(".overlay");
+  const el = ev.target.closest("[data-act]");
+  if (!el) return;
+
+  if (overlay && !stop && el.dataset.act === "close-sheet"){
+    ui.sheet = null; renderSheet(); return;
+  }
+  if (el.dataset.act === "close-sheet"){ ui.sheet = null; renderSheet(); return; }
+
+  const arg = el.dataset.arg || "";
+  const i = ev.target.closest("[data-i]") ? Number(ev.target.closest("[data-i]").dataset.i) : null;
+  const si = ev.target.closest("[data-s]") ? Number(ev.target.closest("[data-s]").dataset.s) : null;
+
+  switch (el.dataset.act){
+    case "tab": ui.tab = arg; if (arg !== "history") ui.sessionView = null; render(); break;
+    case "go-settings": ui.tab = "settings"; render(); break;
+    case "start-empty": startSession(null); break;
+    case "start-template": startSession(arg); break;
+    case "finish-workout": ui.sheet = {type:"finish"}; renderSheet(); break;
+    case "confirm-finish": {
+      const s = activeSession();
+      const noteEl = document.getElementById("finish-note");
+      if (s){
+        s.note = noteEl ? noteEl.value : s.note;
+        s.end = new Date().toISOString();
+      }
+      ui.activeId = null; stopRest();
+      ui.sheet = null; ui.tab = "history";
+      saveDB(); render();
+      break;
+    }
+    case "open-add": ui.sheet = {type:"add-exercise"}; ui.sheetQuery = ""; renderSheet();
+      setTimeout(() => { const inp = document.getElementById("ex-search"); if (inp) inp.focus(); }, 30);
+      break;
+    case "ex-add": {
+      addItemNow(arg);
+      break;
+    }
+    case "ex-create": {
+      const ex = createCustomExercise(arg, "Грудь");
+      addItemNow(ex.id);
+      break;
+    }
+    case "new-exercise": ui.sheet = {type:"new-exercise"}; renderSheet(); break;
+    case "save-new-exercise": {
+      const nameEl = document.getElementById("new-ex-name");
+      const grpEl = document.getElementById("new-ex-group");
+      const name = nameEl ? nameEl.value.trim() : "";
+      if (!name) { if (nameEl) nameEl.focus(); break; }
+      createCustomExercise(name, grpEl ? grpEl.value : "Грудь");
+      ui.sheet = null;
+      render({keepScroll:true});
+      break;
+    }
+    case "del-exercise": {
+      if (!confirm("Удалить упражнение из справочника?")) break;
+      db.exercises = db.exercises.filter(e => e.id !== arg);
+      saveDB(); render({keepScroll:true});
+      break;
+    }
+    case "filter-group": ui.group = arg; render({keepScroll:true}); break;
+    case "add-set": {
+      const s = activeSession(); if (!s) break;
+      const it = s.items[Number(arg)];
+      const prev = it.sets[it.sets.length-1] || {};
+      it.sets.push({w: prev.w || "", r: prev.r || "", done: false});
+      saveDB(); render({keepScroll:true});
+      break;
+    }
+    case "remove-set": {
+      const s = activeSession(); if (!s) break;
+      const it = s.items[Number(arg)];
+      if (it.sets.length > 1) it.sets.pop();
+      saveDB(); render({keepScroll:true});
+      break;
+    }
+    case "remove-item": {
+      const s = activeSession(); if (!s) break;
+      removeSessionItem(s, Number(arg));
+      saveDB(); render({keepScroll:true});
+      break;
+    }
+    case "set-toggle": {
+      const s = activeSession(); if (!s) break;
+      const it = s.items[i]; if (!it) break;
+      const set = it.sets[si]; if (!set) break;
+      set.done = !set.done;
+      saveDB();
+      if (set.done && (num(set.w) || num(set.r))) startRest(db.settings.rest);
+      render({keepScroll:true});
+      break;
+    }
+    case "open-feedback": {
+      ui.sheet = {type:"feedback", index: Number(arg)};
+      renderSheet();
+      break;
+    }
+    case "fb-failure": case "fb-pain": {
+      const grpId = el.dataset.act === "fb-failure" ? "fb-failure" : "fb-pain";
+      const grp = document.getElementById(grpId);
+      if (grp){
+        grp.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el));
+        grp.dataset.value = arg;
+      }
+      break;
+    }
+    case "save-feedback": case "skip-feedback": {
+      const s = activeSession(); if (!s) break;
+      const it = s.items[ui.sheet.index]; if (!it) break;
+      if (el.dataset.act === "save-feedback"){
+        const failure = (document.getElementById("fb-failure").dataset.value) ||
+          (document.querySelector("#fb-failure button.on") ? document.querySelector("#fb-failure button.on").dataset.arg : "no");
+        const pain = (document.getElementById("fb-pain").dataset.value) ||
+          (document.querySelector("#fb-pain button.on") ? document.querySelector("#fb-pain button.on").dataset.arg : "no");
+        const sorenessEl = document.getElementById("fb-soreness");
+        const noteEl = document.getElementById("fb-note");
+        it.feedback = {
+          failure, pain,
+          soreness: sorenessEl ? Number(sorenessEl.value) : 3,
+          note: noteEl ? noteEl.value.trim() : ""
+        };
+      }
+      it.done = true;
+      ui.sheet = null;
+      saveDB(); render({keepScroll:true});
+      break;
+    }
+    case "skip-feedback": {
+      const s = activeSession(); if (!s) break;
+      const it = s.items[ui.sheet.index]; if (it) it.done = true;
+      ui.sheet = null; saveDB(); render({keepScroll:true});
+      break;
+    }
+    case "timer-add": addRest(Number(arg)); break;
+    case "timer-stop": stopRest(); break;
+    case "open-session": ui.tab = "history"; ui.sessionView = arg; render(); break;
+    case "close-session": ui.sessionView = null; render(); break;
+    case "set-rest": db.settings.rest = Number(arg); saveDB(); render({keepScroll:true}); break;
+    case "sched-toggle": {
+      const idx = Number(arg);
+      db.schedule[idx].on = !db.schedule[idx].on;
+      saveDB(); render({keepScroll:true});
+      break;
+    }
+    case "export-json": {
+      downloadFile("podhod-backup-" + todayISO() + ".json", JSON.stringify(db, null, 2), "application/json");
+      break;
+    }
+    case "export-csv": {
+      const rows = [["дата","упражнение","группа","подход","вес_кг","повторы","сделан","до_отказа","чувствительность","боль"]];
+      for (const s of db.sessions){
+        for (const it of s.items){
+          it.sets.forEach((x, n) => {
+            rows.push([s.date, it.name, it.group, n+1, x.w, x.r, x.done ? "да" : "нет",
+              it.feedback ? it.feedback.failure : "", it.feedback ? it.feedback.soreness : "",
+              it.feedback ? it.feedback.pain : ""]);
+          });
+        }
+      }
+      const csv = rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(";")).join("\r\n");
+      downloadFile("podhod-" + todayISO() + ".csv", "\uFEFF" + csv, "text/csv");
+      break;
+    }
+    case "import-json": {
+      const inp = document.getElementById("import-file");
+      if (inp) inp.click();
+      break;
+    }
+    case "wipe": {
+      if (!confirm("Удалить все данные без возможности отката?")) break;
+      localStorage.removeItem(DB_KEY);
+      db = seedDB(); ui.activeId = null; ui.sessionView = null; ui.tab = "home";
+      saveDB(); render();
+      break;
+    }
+    case "close-sheet": ui.sheet = null; renderSheet(); break;
+  }
+});
+
+/* живой поиск в шторке и на экране упражнений */
+document.addEventListener("input", (ev) => {
+  const t = ev.target;
+
+  if (t.id === "ex-search"){
+    ui.sheetQuery = t.value;
+    const list = filteredExercises(ui.sheetQuery);
+    const box = document.getElementById("ex-list");
+    if (box){
+      box.innerHTML = list.length
+        ? list.map(({e}) => '<button data-act="ex-add" data-arg="' + e.id + '"><span>' + esc(e.name) + '</span>' +
+            '<span class="meta">' + e.group + (e.custom ? ' · своё' : '') + '</span></button>').join("")
+        : '<div class="empty">Ничего не найдено</div>';
+    }
+    renderCreateButton();
+    return;
+  }
+
+  if (t.id === "ex-page-search"){
+    ui.exQuery = t.value;
+    render({keepScroll:true});
+    const inp = document.getElementById("ex-page-search");
+    if (inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    return;
+  }
+
+  if (t.id === "fb-soreness"){
+    const v = document.getElementById("fb-soreness-val");
+    if (v) v.textContent = t.value + " / 5";
+    return;
+  }
+
+  if (t.dataset.inp === "set-w" || t.dataset.inp === "set-r"){
+    const s = activeSession(); if (!s) return;
+    const it = s.items[Number(t.dataset.i)];
+    const set = it && it.sets[Number(t.dataset.s)];
+    if (!set) return;
+    if (t.dataset.inp === "set-w") set.w = t.value; else set.r = t.value;
+    saveDB();
+    return;
+  }
+
+  if (t.dataset.inp === "session-note"){
+    const s = activeSession(); if (!s) return;
+    s.note = t.value; saveDB(); return;
+  }
+
+  if (t.dataset.inp === "sched-from" || t.dataset.inp === "sched-to"){
+    const idx = Number(t.dataset.arg);
+    const row = db.schedule[idx];
+    if (!row) return;
+    if (t.dataset.inp === "sched-from") row.from = t.value; else row.to = t.value;
+    saveDB(); return;
+  }
+});
+
+document.addEventListener("change", (ev) => {
+  const t = ev.target;
+
+  if (t.dataset.inp === "progress-ex"){
+    ui.progressEx = t.value;
+    render({keepScroll:true});
+    return;
+  }
+
+  if (t.id === "import-file" && t.files && t.files[0]){
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(String(reader.result));
+        if (!data || !Array.isArray(data.exercises)) throw new Error("неверный формат");
+        db = Object.assign(seedDB(), data);
+        db.settings = Object.assign({rest:120, unit:"kg"}, data.settings || {});
+        saveDB();
+        ui.activeId = (db.sessions.find(s => !s.end) || {}).id || null;
+        ui.tab = "home"; render();
+        alert("Данные импортированы");
+      } catch (e){
+        alert("Не удалось прочитать файл: " + e.message);
+      }
+    };
+    reader.readAsText(t.files[0]);
+  }
+});
+
+function renderCreateButton(){
+  const sheet = document.querySelector(".sheet");
+  if (!sheet) return;
+  const q = ui.sheetQuery.trim();
+  let btn = document.getElementById("ex-create-btn");
+  if (!q){ if (btn) btn.remove(); return; }
+  const exact = db.exercises.some(e => e.name.toLowerCase() === q.toLowerCase());
+  if (exact){ if (btn) btn.remove(); return; }
+  if (!btn){
+    btn = document.createElement("button");
+    btn.id = "ex-create-btn";
+    btn.className = "btn primary block";
+    btn.style.marginTop = "12px";
+    const list = document.getElementById("ex-list");
+    list.parentNode.insertBefore(btn, list.nextSibling);
+  }
+  btn.dataset.act = "ex-create";
+  btn.dataset.arg = q;
+  btn.textContent = "Создать «" + q + "»";
+}
+
+function downloadFile(name, content, type){
+  const blob = new Blob([content], {type: type + ";charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ============ Старт ============ */
+
+render();
+setInterval(tick, 500);
+</script>
+</body>
+</html>

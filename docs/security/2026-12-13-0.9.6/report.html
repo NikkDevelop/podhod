@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; script-src &#39;sha256-Q7EqJ2AubC3Z9MJ0fqHvZjgflIVEb0mvhZ+Um1uazh8=&#39;; img-src data:; connect-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Sunfire Review: podhod-security-scan, 7 findings</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cg%20stroke%3D%22%23fa500f%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M16%202v5M16%2025v5M2%2016h5M25%2016h5M6.1%206.1l3.5%203.5M22.4%2022.4l3.5%203.5M6.1%2025.9l3.5-3.5M22.4%209.6l3.5-3.5%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%226.5%22%20fill%3D%22%23fa500f%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-headings: "ALT Mistral", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --brand: #fa500f;
+  --radius-sm: 6px; --radius-md: 8px; --radius-card: 12px;
+}
+:root, [data-theme="light"] {
+  --bg-default: #ffffff; --bg-subtle: #fbfbf8; --bg-card: #ffffff; --bg-card-subtle: #fafafa; --bg-input: #ffffff;
+  --text-default: #201f1c; --text-subtle: #615f57; --text-muted: #928f86; --text-hint: #0000004d; --text-inverted: #ffffff;
+  --border-default: #0000001a; --border-darker: #00000026; --border-strong: #00000040; --border-highlight: #067eff66; --border-input-highlight: #00000066;
+  --state-primary: #1a1a1e; --state-primary-hover: #27272b; --state-secondary-hover: #fbfbf8;
+  --state-soft: #0000000f; --state-soft-hover: #00000014; --state-ghost-hover: #0000000a;
+  --tabs-list: #0000000f; --tab-active: #ffffff;
+  --badge-gray: #0000000f; --badge-red: #ff5d591a; --badge-orange: #fc783b1a; --badge-yellow: #ffd01b1a; --badge-green: #58dc061a; --badge-purple: #ca91ef1a; --badge-sky: #4db9fa1a;
+  --red-strong: #ad0e00; --orange-strong: #c23700; --yellow-strong: #a77201; --green-strong: #005737; --purple-strong: #963cc8; --blue-strong: #0262bf;
+  --red-accent: #f43625; --orange-accent: #fa500f; --yellow-accent: #ffaf01; --gray-accent: #abaaa1; --blue-accent: #2a9af0;
+  --mark: #ffd01b33;
+  --shadow-card: 0px -1px 0px 0px rgba(0,0,0,.1) inset, 0px 1px 2px 0px rgba(0,0,0,.05);
+  --shadow-components: 0px -1.5px 0px 0px rgba(0,0,0,.08) inset;
+  --shadow-tab: inset 0 1px 0 0 #ffffff, inset 0 -1px 0 0 #00000026;
+  --shadow-modal: 0 1px 1px -.5px rgba(0,0,0,.04), 0 3px 3px -1.5px rgba(0,0,0,.04), 0 6px 6px -3px rgba(0,0,0,.04), 0 12px 12px -6px rgba(0,0,0,.04), 0 0 0 1px var(--border-default);
+  --tok-str: #318e68; --tok-var: #963cc8; --tok-kw: #c23700; --tok-com: #928f86; --tok-num: #0262bf;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-default: #101013; --bg-subtle: #1a1a1e; --bg-card: #1a1a1e; --bg-card-subtle: #27272b; --bg-input: #ffffff0f;
+  --text-default: #ffffff; --text-subtle: #ccccd1; --text-muted: #a1a1aa; --text-hint: #ffffff4d; --text-inverted: #101013;
+  --border-default: #ffffff1a; --border-darker: #ffffff26; --border-strong: #ffffff40; --border-highlight: #067eff66; --border-input-highlight: #ffffff73;
+  --state-primary: #f9f9fa; --state-primary-hover: #f1f1f3; --state-secondary-hover: #ffffff14;
+  --state-soft: #ffffff14; --state-soft-hover: #ffffff1a; --state-ghost-hover: #ffffff14;
+  --tabs-list: #09090d; --tab-active: #17171b;
+  --badge-gray: #ffffff1a;
+  --red-strong: #f66c60; --orange-strong: #ff6529; --yellow-strong: #fec63a; --green-strong: #ddf8ee; --purple-strong: #ca91ef; --blue-strong: #55b3fb;
+  --gray-accent: #6d6d78;
+  --mark: #ffd01b26;
+  --shadow-card: 0 0 0 1px #ffffff14;
+  --shadow-components: none;
+  --shadow-tab: inset 0 1px 0 0 #ffffff0f, inset 0 -1px 0 0 #00000080;
+  --shadow-modal: 0 0 0 1px var(--border-default), 0 12px 24px rgba(0,0,0,.5);
+  --tok-str: #6cd2a7; --tok-var: #ca91ef; --tok-kw: #ff6529; --tok-com: #6d6d78; --tok-num: #55b3fb;
+}
+:root, [data-theme] {
+  --bg: var(--bg-subtle); --border: var(--border-default);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); }
+body { margin: 0; font: 14px/1.5 var(--font); color: var(--text-default); background: var(--bg); -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+a { color: inherit; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
+a:hover { text-decoration-color: currentColor; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--border-highlight); }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.ctl { padding: 0 2px; border-radius: 3px; background: var(--badge-red); color: var(--red-strong); font: 600 10px var(--mono); }
+.page { max-width: 1480px; margin: 0 auto; padding: 20px 28px 80px; }
+.hdr { display: flex; align-items: flex-start; gap: 16px; justify-content: space-between; }
+.brand { display: flex; align-items: center; gap: 8px; color: var(--text-subtle); font: 500 16px/18px var(--font-headings); }
+.brand svg { width: 18px; height: 18px; }
+h1 { font: 600 24px/32px var(--font-headings); margin: 10px 0 4px; overflow-wrap: anywhere; }
+.meta { color: var(--text-subtle); font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 0; }
+.meta > span:not(:last-child)::after { content: "\00b7"; margin: 0 8px; color: var(--text-hint); }
+.hdr-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.iconbtn, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: .5px solid var(--border-darker); background: var(--bg-card); color: var(--text-default); border-radius: var(--radius-md); font-weight: 500; white-space: nowrap; transition: background-color .075s ease-out, scale .075s ease-out; text-decoration: none; }
+.iconbtn { height: 28px; min-width: 28px; padding: 0 8px; font-size: 13px; }
+.btn { height: 32px; padding: 0 10px; font-size: 13px; }
+.iconbtn:hover, .btn:hover { background: var(--state-secondary-hover); }
+.iconbtn:active, .btn:active { scale: .97; }
+.iconbtn:disabled { color: var(--text-hint); cursor: default; }
+.btn.primary { background: var(--state-primary); color: var(--text-inverted); border-color: transparent; box-shadow: var(--shadow-components); }
+.btn.primary:hover { background: var(--state-primary-hover); }
+.live { margin: 16px 0 0; background: var(--bg-card); border-radius: var(--radius-card); box-shadow: var(--shadow-card); border: 1px solid var(--border); padding: 10px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.live .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--badge-orange); border-top-color: var(--brand); animation: spin .8s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.live .txt { flex: 1; min-width: 200px; color: var(--text-subtle); }
+.live .txt b { color: var(--text-default); font-weight: 500; }
+.live .bar { height: 4px; background: var(--state-soft); border-radius: 2px; overflow: hidden; width: 100%; order: 3; }
+.live .bar i { display: block; height: 100%; background: var(--brand); }
+.summary { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(320px, 1.3fr); gap: 16px; margin: 20px 0 14px; align-items: stretch; }
+.card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 16px 18px; box-shadow: var(--shadow-card); min-width: 0; }
+.headline { font: 600 28px/36px var(--font-headings); }
+.headline small { font: 400 14px/20px var(--font); color: var(--text-subtle); }
+.sevbar { display: flex; height: 6px; border-radius: 3px; overflow: hidden; margin-top: 14px; gap: 2px; }
+.sevbar i { display: block; height: 100%; }
+.sevline { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; }
+.cardlabel { font-size: 13px; color: var(--text-subtle); font-weight: 500; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+.cardlabel span + span { color: var(--text-muted); font-weight: 400; font-size: 12px; }
+.covbar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--state-soft); gap: 2px; }
+.covbar i { display: block; height: 100%; }
+.covbar .c1 { background: var(--text-default); }
+.covbar .c2 { background: var(--text-muted); }
+.covbar .c3 { background: var(--border-darker); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 12.5px; color: var(--text-subtle); }
+.legend b { color: var(--text-default); font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend .sw { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.covnote { margin-top: 8px; font-size: 13px; color: var(--text-subtle); }
+.covnote code { font-size: 12px; }
+.honest { margin-top: 10px; font-size: 12.5px; color: var(--text-subtle); background: var(--state-ghost-hover); border-left: 3px solid var(--border-strong); border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 6px 10px; }
+.sev { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+.shape { width: 9px; height: 9px; display: inline-block; flex-shrink: 0; }
+.s-critical { color: var(--red-strong); } .s-critical .shape { background: var(--red-accent); clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+.s-high { color: var(--orange-strong); } .s-high .shape { background: var(--orange-accent); clip-path: polygon(50% 0, 100% 100%, 0 100%); width: 10px; }
+.s-medium { color: var(--yellow-strong); } .s-medium .shape { background: var(--yellow-accent); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); width: 10px; height: 10px; }
+.s-low { color: var(--text-subtle); } .s-low .shape { background: var(--gray-accent); border-radius: 50%; width: 8px; height: 8px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--radius-sm); height: 24px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+.pill.s-critical { background: var(--badge-red); } .pill.s-high { background: var(--badge-orange); }
+.pill.s-medium { background: var(--badge-yellow); } .pill.s-low { background: var(--badge-gray); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin: 4px 0 12px; position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--border-darker); background: var(--bg-card); color: var(--text-muted); border-radius: 999px; height: 28px; padding: 0 12px; font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; transition: all .1s; }
+.chip:hover { background: var(--state-secondary-hover); color: var(--text-subtle); }
+.chip .n { font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--badge-sky); border-color: var(--blue-accent); color: var(--blue-strong); }
+.seg { display: inline-flex; background: var(--tabs-list); padding: 2px; border-radius: var(--radius-md); gap: 0; height: 32px; }
+.seg button { border: 0; background: transparent; height: 28px; padding: 0 10px; border-radius: var(--radius-sm); font-size: 13px; color: var(--text-subtle); font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--tab-active); color: var(--text-default); box-shadow: var(--shadow-tab); }
+.tlabel { font-size: 13px; color: var(--text-muted); }
+.search { flex: 1; min-width: 180px; max-width: 360px; position: relative; }
+.search input, select.sel { height: 32px; border: 0; background: var(--bg-input); border-radius: var(--radius-md); font: inherit; font-size: 13px; color: var(--text-default); outline: none; box-shadow: 0 0 0 1px var(--border-default); }
+.search input { width: 100%; padding: 0 32px 0 30px; }
+.search input::placeholder { color: var(--text-muted); }
+.search input:focus, select.sel:focus { box-shadow: inset 0 0 0 1px var(--border-input-highlight), 0 0 0 3px var(--border-default); }
+.search svg { position: absolute; left: 10px; top: 9px; width: 14px; height: 14px; color: var(--text-muted); }
+.search kbd { position: absolute; right: 8px; top: 7px; }
+select.sel { padding: 0 8px; }
+kbd { font-family: var(--font); font-size: 11px; font-weight: 500; border-radius: 4px; padding: 0 5px; color: var(--text-subtle); background: var(--badge-gray); line-height: 18px; display: inline-block; }
+.spacer { flex: 1; }
+.menu { position: relative; }
+.menu-pop { position: absolute; right: 0; top: 36px; background: var(--bg-card); border-radius: var(--radius-card); box-shadow: var(--shadow-modal); padding: 4px; min-width: 240px; display: none; z-index: 20; }
+.menu-pop.open { display: block; }
+.menu-pop button, .menu-pop a { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 7px 10px; border-radius: var(--radius-sm); font-size: 13px; text-decoration: none; color: var(--text-default); }
+.menu-pop button:hover, .menu-pop a:hover { background: var(--state-ghost-hover); }
+.menu-pop hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+.main { display: grid; grid-template-columns: minmax(340px, 430px) minmax(0, 1fr); gap: 16px; align-items: start; }
+.main.one { grid-template-columns: minmax(0, 1fr); }
+.pane { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-card); min-width: 0; }
+.main:not(.one) .pane { position: sticky; top: 56px; max-height: calc(100vh - 68px); overflow: auto; }
+.listpane { padding: 4px; }
+.group { margin: 2px 0 6px; }
+.ghead { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; font-size: 12px; color: var(--text-subtle); font-weight: 500; cursor: pointer; user-select: none; position: sticky; top: -4px; background: var(--bg-card); z-index: 1; min-width: 0; }
+.ghead .cnt { color: var(--text-muted); font-weight: 400; }
+.ghead .chev { width: 10px; flex-shrink: 0; transition: transform .15s; color: var(--text-muted); }
+.ghead .mono { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group.closed .chev { transform: rotate(-90deg); }
+.group.closed .rows { display: none; }
+.row { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; text-align: left; border: 0; background: none; border-radius: var(--radius-md); padding: 8px 10px; align-items: start; }
+.row:hover { background: var(--state-ghost-hover); }
+.row.on { background: var(--state-soft); }
+.row .sev { padding-top: 1px; }
+.row .t { font-weight: 500; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.row .sub { grid-column: 2; color: var(--text-muted); font-size: 12px; display: flex; gap: 10px; flex-wrap: nowrap; min-width: 0; white-space: nowrap; }
+.row .sub .mono { font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; direction: rtl; text-align: left; color: var(--text-subtle); }
+.row .sub > span:not(.mono) { flex-shrink: 0; }
+.row .rid { grid-column: 3; grid-row: 1; color: var(--text-muted); font-size: 11.5px; font-family: var(--mono); padding-top: 2px; }
+.row .mk { grid-column: 3; grid-row: 2; justify-self: end; }
+.tag { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-sm); height: 22px; padding: 0 7px; font-size: 12px; font-weight: 500; background: var(--badge-gray); color: var(--text-subtle); white-space: nowrap; }
+.tag a { text-decoration: none; }
+.tag.ok { background: var(--badge-green); color: var(--green-strong); } .tag.fp { color: var(--text-muted); text-decoration: line-through; }
+.tag.risk { background: var(--badge-purple); color: var(--purple-strong); }
+.empty { padding: 28px 16px; text-align: center; color: var(--text-subtle); }
+.inline-detail { margin: 2px 4px 10px 12px; border-left: 2px solid var(--border-darker); }
+/* One column: the group headers stick to the window, so whatever scrolls into view stops below them. */
+.main.one .row, .main.one .inline-detail, .main.one .det h3, .main.one .code .l { scroll-margin-top: 40px; }
+.det { padding: 22px 26px; }
+.inline-detail .det { padding: 10px 14px 16px; }
+.dtop { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.dtop .rid { font-family: var(--mono); font-size: 12px; color: var(--text-muted); margin-left: auto; }
+.det h2 { font: 600 20px/28px var(--font-headings); margin: 12px 0 6px; max-width: 72ch; }
+.loc { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-subtle); }
+.loc code { color: var(--text-default); overflow-wrap: anywhere; }
+.copy { display: inline-flex; align-items: center; height: 22px; border: .5px solid var(--border-darker); background: var(--bg-card); border-radius: var(--radius-sm); padding: 0 7px; font-size: 12px; font-weight: 500; color: var(--text-subtle); white-space: nowrap; }
+.copy:hover { color: var(--text-default); background: var(--state-secondary-hover); }
+.det h3 { font-size: 14px; color: var(--text-default); margin: 24px 0 8px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.prose { max-width: 76ch; color: var(--text-default); }
+.prose p { margin: 0 0 8px; }
+.prose code { background: var(--badge-gray); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+a.ln { font-family: var(--mono); font-size: 12px; background: var(--badge-sky); color: var(--blue-strong); padding: 1px 5px; border-radius: 4px; text-decoration: none; cursor: pointer; }
+a.ln:hover { background: var(--mark); color: var(--text-default); }
+.steps { list-style: none; padding: 0; margin: 0; position: relative; }
+.steps li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; position: relative; padding-bottom: 14px; }
+.steps li:not(:last-child)::before { content: ""; position: absolute; left: 12px; top: 26px; bottom: 2px; width: 1px; background: var(--border-darker); }
+.steps .num { width: 25px; height: 25px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--state-soft); color: var(--text-subtle); }
+.steps .num.s-critical { background: var(--badge-red); } .steps .num.s-high { background: var(--badge-orange); }
+.steps .num.s-medium { background: var(--badge-yellow); } .steps .num.s-low { background: var(--badge-gray); }
+.steps .role { font-size: 12px; font-weight: 600; color: var(--text-subtle); display: flex; align-items: center; gap: 8px; min-height: 25px; }
+.steps .what { font-size: 13.5px; max-width: 76ch; }
+.steps .what code { word-break: break-word; white-space: pre-wrap; }
+.code { border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; background: var(--bg-card-subtle); margin-top: 6px; }
+.code .ch { display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; height: 36px; border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-subtle); background: var(--bg-card); white-space: nowrap; }
+.code .ch .mono { color: var(--text-default); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.code .ch .sp { flex: 1; }
+.code pre { margin: 0; overflow-x: auto; font: 12.5px/1.65 var(--mono); padding: 8px 0; }
+.code .l { display: grid; grid-template-columns: 22px 46px minmax(0, 1fr); white-space: pre; }
+.code .l .g { text-align: center; font: 600 10px var(--font); color: var(--text-subtle); align-self: center; }
+.code .l .n { text-align: right; padding-right: 14px; color: var(--text-muted); user-select: none; }
+.code .l .c { padding-right: 16px; }
+.code .l.hidden { display: none; }
+.code .l.mark, .code .l.sinkline { background: var(--mark); }
+.code .l.mark .n, .code .l.sinkline .n { color: var(--text-default); font-weight: 600; }
+.code .l.sinkline .g::before { content: "\25B6"; color: var(--sevc); font-size: 10px; }
+.code .l.flash { animation: flash 1.2s; }
+@keyframes flash { 0%, 40% { background: var(--badge-sky); box-shadow: inset 2px 0 0 var(--blue-accent); } 100% { background: inherit; } }
+.code .more { display: block; width: 100%; border: 0; border-top: 1px solid var(--border); background: var(--bg-card); color: var(--text-subtle); font-size: 12px; font-weight: 500; height: 32px; }
+.code .more:hover { color: var(--text-default); background: var(--state-ghost-hover); }
+.codena { color: var(--text-subtle); font-size: 13px; }
+.tk-s { color: var(--tok-str); } .tk-v { color: var(--tok-var); } .tk-k { color: var(--tok-kw); } .tk-c { color: var(--tok-com); font-style: italic; } .tk-n { color: var(--tok-num); }
+.diff .l .c { padding-left: 4px; }
+.diff .l.add { background: var(--badge-green); } .diff .l.del { background: var(--badge-red); }
+.also { margin: 0; padding-left: 18px; color: var(--text-subtle); }
+.prov { margin-top: 22px; font-size: 12.5px; color: var(--text-subtle); display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.prov > span::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--text-hint); margin-right: 6px; vertical-align: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.marks { display: inline-flex; }
+.marks button { height: 32px; border: .5px solid var(--border-darker); background: var(--bg-card); padding: 0 10px; font-size: 13px; font-weight: 500; color: var(--text-subtle); }
+.marks button:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.marks button:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.marks button + button { border-left: 0; }
+.marks button:hover { background: var(--state-secondary-hover); color: var(--text-default); }
+.marks button[aria-pressed="true"].m-confirmed { background: var(--badge-green); color: var(--green-strong); }
+.marks button[aria-pressed="true"].m-fp { background: var(--state-soft); color: var(--text-default); }
+.marks button[aria-pressed="true"].m-risk { background: var(--badge-purple); color: var(--purple-strong); }
+.dnav { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--text-subtle); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.conf { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-subtle); }
+.meter { display: inline-flex; gap: 2px; }
+.meter i { width: 6px; height: 10px; border-radius: 1px; background: var(--border-darker); }
+.meter i.on { background: var(--text-default); }
+.det ol.walk, .det ul.pre { margin: 0; padding-left: 20px; max-width: 76ch; }
+.det ol.walk li, .det ul.pre li { margin-bottom: 4px; }
+.more-sec { margin-top: 28px; }
+details.sec { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-card); margin-bottom: 10px; box-shadow: var(--shadow-card); }
+details.sec > summary { cursor: pointer; padding: 14px 16px; font-weight: 600; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; list-style: none; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid var(--text-muted); border-bottom: 1.5px solid var(--text-muted); transform: rotate(-45deg); transition: transform .15s; display: inline-block; align-self: center; margin-right: 2px; }
+details.sec[open] > summary::before { transform: rotate(45deg); }
+details.sec > summary .hint { font-weight: 400; color: var(--text-subtle); font-size: 13px; }
+.secbody { padding: 0 16px 16px 34px; overflow-x: auto; }
+.secbody h4 { font-size: 13px; font-weight: 600; margin: 18px 0 4px; }
+table.t { border-collapse: collapse; width: 100%; font-size: 13px; }
+table.t th { text-align: left; font-weight: 500; color: var(--text-muted); font-size: 12px; border-bottom: 1px solid var(--border); padding: 8px; }
+table.t td { border-bottom: 1px solid var(--border); padding: 8px; font-variant-numeric: tabular-nums; vertical-align: top; }
+table.t td:first-child { font-weight: 500; }
+table.t td.num, table.t th.num { text-align: right; }
+table.t tr:last-child td { border-bottom: 0; }
+table.t td.mono { font-size: 12px; overflow-wrap: anywhere; }
+.minibar { display: inline-flex; width: 90px; height: 6px; border-radius: 3px; overflow: hidden; background: var(--state-soft); vertical-align: middle; }
+.minibar i { height: 100%; background: var(--text-default); }
+.filelist { columns: 2 320px; font-family: var(--mono); font-size: 12px; color: var(--text-subtle); margin: 8px 0 0; padding: 0; list-style: none; }
+.filelist li { break-inside: avoid; padding: 1px 0; overflow-wrap: anywhere; }
+.reflist { list-style: none; margin: 0; padding: 0; }
+.reflist li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.reflist li:last-child { border-bottom: 0; }
+.reflist .rt { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-weight: 500; }
+.reflist p { margin: 4px 0 0; color: var(--text-subtle); max-width: 90ch; }
+.linkbtn { border: 0; background: none; padding: 0; color: var(--text-subtle); text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; font-size: 12.5px; }
+.foot { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-subtle); font-size: 12.5px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 6px 24px; }
+.foot dl { margin: 0; }
+.foot dt { color: var(--text-muted); font-size: 12px; }
+.foot dd { margin: 0 0 6px; color: var(--text-default); overflow-wrap: anywhere; }
+.foot .note { grid-column: 1 / -1; color: var(--text-muted); margin-top: 6px; }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--bg-card); color: var(--text-default); box-shadow: var(--shadow-modal); padding: 10px 14px; border-radius: var(--radius-card); font-weight: 500; font-size: 13px; opacity: 0; transition: all .2s; pointer-events: none; z-index: 60; max-width: calc(100vw - 32px); }
+.toast.on { opacity: 1; transform: translateX(-50%); }
+.help { position: fixed; inset: 0; background: #0000004d; display: none; place-items: center; z-index: 70; }
+.help.on { display: grid; }
+.help .card { width: 340px; max-width: calc(100vw - 32px); }
+.help table td { padding: 4px 6px; }
+/* One column (below 1100 px, as in the app panel): findings first. A short header, one summary strip whose coverage opens on demand, and a toolbar of severity chips whose other controls open on demand. */
+.narrow-only { display: none; }
+.tools { display: contents; }
+.strip { padding: 12px 14px; }
+.strip-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.strip .headline { font-size: 20px; line-height: 28px; }
+.strip .headline small { font-size: 13px; }
+.strip .sevbar { margin-top: 8px; height: 4px; }
+.strip .covnote { margin-top: 4px; }
+.covtoggle { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; border-top: 1px solid var(--border); background: none; margin-top: 10px; padding: 8px 0 0; text-align: left; font-size: 13px; color: var(--text-subtle); }
+.covtoggle b { color: var(--text-default); font-weight: 500; }
+.covtoggle .chev { width: 10px; flex-shrink: 0; color: var(--text-muted); transition: transform .15s; }
+.covtoggle[aria-expanded="false"] .chev { transform: rotate(-90deg); }
+.covtoggle .covbar { width: 56px; height: 6px; flex-shrink: 0; margin-left: auto; }
+.covtoggle:hover b { text-decoration: underline; text-decoration-color: var(--border-strong); text-underline-offset: 2px; }
+.covpanel { padding-top: 6px; }
+.covsrc { font-size: 12px; color: var(--text-muted); text-align: right; margin-bottom: 6px; }
+.tools-toggle .n { min-width: 18px; height: 18px; border-radius: 9px; background: var(--badge-sky); color: var(--blue-strong); font-size: 11.5px; display: inline-grid; place-items: center; padding: 0 5px; }
+.tools-toggle svg { width: 13px; height: 13px; }
+@media (max-width: 1099.98px) {
+  .wide-only { display: none !important; }
+  .narrow-only { display: block; }
+  .tools-toggle.narrow-only { display: inline-flex; }
+  .hdr { align-items: center; gap: 10px; }
+  .brand { display: none; }
+  h1 { font-size: 20px; line-height: 28px; margin: 0; }
+  .meta { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; cursor: pointer; }
+  .meta.full { white-space: normal; }
+  .hdr-actions .tlab { display: none; }
+  .summary { display: block; margin: 12px 0 4px; }
+  .toolbar { gap: 8px; margin: 0 0 8px; }
+  .tools-toggle { margin-left: auto; height: 28px; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; width: 100%; }
+  .tools.shut { display: none; }
+  .tools .spacer { display: none; }
+  .tools .menu { margin-left: auto; }
+  .tools .search { max-width: none; }
+}
+@media (max-width: 760px) {
+  .page { padding: 14px 14px 80px; }
+  .summary { grid-template-columns: minmax(0, 1fr); }
+  .headline { font-size: 22px; }
+  .det { padding: 14px; }
+  .toolbar { position: static; }
+  .secbody { padding: 0 12px 12px; }
+}
+@media print {
+  .toolbar, .actions, .dnav, .hdr-actions, .listpane, .copy, .code .more, .live, .toast, .help { display: none !important; }
+  .main { display: block; }
+  .pane { position: static !important; max-height: none !important; overflow: visible !important; box-shadow: none; border: 0; }
+  .det { break-inside: avoid; border-bottom: 1px solid var(--border); padding: 12px 0; }
+  .code .l.hidden { display: grid; }
+  .summary .wide-only { display: block !important; }
+  .summary { display: grid; }
+  .strip { display: none !important; }
+  .brand { display: flex; }
+  .meta { white-space: normal; }
+  details.sec { box-shadow: none; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body data-live="0" data-version="25f3be7b83d1044d">
+<div class="page">
+<header class="hdr" id="hdr"></header>
+<div id="live" hidden></div>
+<section class="summary" id="summary" aria-label="Summary"></section>
+<div class="toolbar" id="toolbar" hidden></div>
+<div class="main" id="main">
+<nav class="pane listpane" id="list" aria-label="Findings"></nav>
+<section class="pane" id="detail" aria-live="polite" hidden></section>
+</div>
+<section class="more-sec" id="more"></section>
+<footer class="foot" id="foot"></footer>
+<noscript><h1>Sunfire Review: podhod-security-scan, 7 findings</h1><p>This page needs JavaScript to show its findings. report.md in the run folder holds the same report as text.</p></noscript>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="help" id="help" role="dialog" aria-label="Keyboard shortcuts"><div class="card"><div class="cardlabel"><span>Keyboard</span></div>
+<table><tr><td><kbd>j</kbd> <kbd>k</kbd></td><td>Next / previous finding</td></tr>
+<tr><td><kbd>Enter</kbd></td><td>Open or close (one column)</td></tr>
+<tr><td><kbd>/</kbd></td><td>Search</td></tr>
+<tr><td><kbd>c</kbd> <kbd>f</kbd> <kbd>a</kbd></td><td>Mark confirmed, false positive, accepted risk</td></tr>
+<tr><td><kbd>p</kbd></td><td>Copy fix prompt</td></tr>
+<tr><td><kbd>?</kbd></td><td>This help</td></tr></table></div></div>
+<script type="application/json" id="sunfire-data">{"version":"25f3be7b83d1044d","live":false,"generated":"2026-12-13T18:58:08.255Z","repo_name":"podhod-security-scan","repo_path":"C:\\Projects\\podhod-security-scan","run_id":"20261213-185024-f0bdd1","run_path":"C:\\Projects\\podhod-security-scan\\.sunfire\\runs\\20261213-185024-f0bdd1","mode":"repository","kind":"Full scan","strategy_label":"depth v3","scope":"whole repository","commit":"4bebdea","started":"2026-12-13T18:50:24.043Z","finished":"2026-12-13T18:58:08.241Z","discovering":false,"status":{"summary":"66 of 66 files reviewed; 7 findings. The review is complete.","done":66,"files":66},"counts":{"critical":0,"high":0,"medium":1,"low":6},"merged":0,"in_change":null,"files_with_findings":3,"cov":{"kind":"depth","eligible":66,"read_full":33,"read_part":5,"read_bulk":0,"searched_only":0,"not_read":28,"lines_read":4954,"lines_total":13944,"depth_done":66,"depth_files":66,"agents":22,"not_reached":0},"folders":[{"folder":"podhod/","files":11,"full":6,"part":2,"depth":11,"done":0,"none":0,"findings":6},{"folder":"podhod-android/app/src/","files":50,"full":22,"part":3,"depth":50,"done":0,"none":0,"findings":1},{"folder":"podhod-android/","files":3,"full":3,"part":0,"depth":3,"done":0,"none":0,"findings":0},{"folder":"podhod-android/app/","files":2,"full":2,"part":0,"depth":2,"done":0,"none":0,"findings":0}],"not_reached":[],"not_reached_total":0,"incomplete":[],"plan":{"files":66,"limit":560,"tiers":{"findings":2,"flagged":9,"logic":0,"hints":28,"rest":27},"third_party":0,"over_limit":0,"estimate":{"tokens_low":24675154,"tokens_high":61687884,"minutes_low":6,"minutes_high":18},"moves":0,"agents":[{"name":"sunfire-1","retry":false,"files":3,"done":3,"findings":6,"first":["podhod/app.js","podhod/serve.js"]},{"name":"sunfire-2","retry":false,"files":3,"done":3,"findings":1,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/data/UpdateClient.kt","podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt"]},{"name":"sunfire-3","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/data/CrashUploader.kt","podhod-android/app/src/main/java/dev/nikk/podhod/data/TokenCipher.kt"]},{"name":"sunfire-4","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/AndroidManifest.xml","podhod-android/app/src/main/res/xml/network_security_config.xml"]},{"name":"sunfire-5","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/SettingsScreen.kt","podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/WorkoutScreen.kt"]},{"name":"sunfire-6","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/AppViewModel.kt","podhod-android/app/src/main/java/dev/nikk/podhod/MainActivity.kt"]},{"name":"sunfire-7","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/data/Stats.kt","podhod-android/app/src/main/java/dev/nikk/podhod/data/PodhodRepository.kt"]},{"name":"sunfire-8","retry":false,"files":3,"done":3,"findings":0,"first":["podhod/sw.js","podhod/.env.example"]},{"name":"sunfire-9","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/HomeScreen.kt","podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/ProgressScreen.kt"]},{"name":"sunfire-10","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachClient.kt","podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachStore.kt"]},{"name":"sunfire-11","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestTimer.kt","podhod-android/app/src/main/java/dev/nikk/podhod/notify/Notifications.kt"]},{"name":"sunfire-12","retry":false,"files":3,"done":3,"findings":0,"first":["podhod/vps/install.sh","podhod/vps/deploy.sh"]},{"name":"sunfire-13","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppRoot.kt","podhod-android/app/src/main/java/dev/nikk/podhod/ui/AppActions.kt"]},{"name":"sunfire-14","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsTracker.kt","podhod-android/app/src/main/java/dev/nikk/podhod/data/CoachModels.kt"]},{"name":"sunfire-15","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/util/Dates.kt","podhod-android/app/src/main/java/dev/nikk/podhod/util/CoachText.kt"]},{"name":"sunfire-16","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/data/AutoBackup.kt","podhod-android/app/src/main/java/dev/nikk/podhod/data/ErrorLog.kt"]},{"name":"sunfire-17","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/data/SettingsStore.kt","podhod-android/app/src/main/java/dev/nikk/podhod/data/StepsMath.kt"]},{"name":"sunfire-18","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/notify/RestAlarmReceiver.kt","podhod-android/app/src/main/java/dev/nikk/podhod/notify/StepsBootReceiver.kt"]},{"name":"sunfire-19","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/java/dev/nikk/podhod/ui/screens/BodyScreen.kt","podhod-android/app/src/main/java/dev/nikk/podhod/ui/theme/Theme.kt"]},{"name":"sunfire-20","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/build.gradle.kts","podhod-android/app/proguard-rules.pro"]},{"name":"sunfire-21","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/app/src/main/res/xml/file_paths.xml","podhod-android/build.gradle.kts"]},{"name":"sunfire-22","retry":false,"files":3,"done":3,"findings":0,"first":["podhod-android/settings.gradle.kts","podhod/manifest.webmanifest"]}]},"refuted":[{"file":"podhod/serve.js","line":207,"sev":"low","title":"Unauthenticated quota exhaustion on coach endpoint","cwe_id":770,"reason":"Refuted by the limiter key: rateLimited(clientIp(req)) at line 207 uses clientIp = String(req.socket.remoteAddress || \"unknown\") (serve.js:145-147) and rateHits is keyed by that peer address (serve.js:149-163), a value the client cannot set and nothing proxies, so an unauthenticated request only spends its own 5-minute bucket and cannot exhaust another client quota; the paid Mistral quota is still gated by tokenOk (serve.js:212) after the limiter, and the sibling handleCrash (serve.js:298-301) keeps the same per-IP limiter after its token check, so no shared quota exists to exhaust."}],"show_refuted":true,"entry_points":null,"links":["report.md","findings.json","report.sarif"],"findings":[{"n":1,"key":"podhod/app.js#1","sev":"medium","title":"Insecure storage of bearer token","file":"podhod/app.js","line":391,"cwe_id":922,"cwe":"Insecure Storage of Sensitive Information","cwe_short":"Insecure Storage of Sensitive Information","source":"db.settings.coachToken","sink":"localStorage.setItem(DB_KEY, JSON.stringify(db))","why":"The web prototype keeps the whole db object in localStorage, and db.settings.coachToken is part of it. The token is set from the settings field at line 1964 and from /api/token at line 474, so the bearer token is persisted in clear text in browser storage. Any same-origin script, browser extension with page access, or XSS can read it.","impact":"Theft of the coach bearer token allows an attacker to call /api/coach and /api/crash, consume the LLM quota and upload crash logs. The Android client encrypts the same token with Android Keystore, but the served PWA does not.","origin":"quick","agent":null,"revised":false,"line_check":null,"line_cited":null,"in_change":null,"moved":[],"also":[],"code":{"start":371,"lines":["  try { localStorage.removeItem(DB_KEY); } catch (e){}","  try { localStorage.removeItem(LOG_KEY); } catch (e){}","}","","async function idbDelete(store, key){","  if (!idb) return false;","  try {","    const tx = idb.transaction(store, \"readwrite\");","    tx.objectStore(store).delete(key);","    await new Promise((resolve, reject) =\u003e {","      tx.oncomplete = () =\u003e resolve(true);","      tx.onerror = () =\u003e reject(tx.error);","    });","    return true;","  } catch (e){ logError(\"idb-delete\", e); return false; }","}","","function saveDB(){","  // localStorage остаётся быстрым зеркалом: переживает сбой и успевает записаться при сворачивании","  try {","    localStorage.setItem(DB_KEY, JSON.stringify(db));","    storageError = null;","  } catch (e){","    storageError = String((e \u0026\u0026 e.message) || e);","    logError(\"storage-save\", e);","  }","  if (!idbReady) return;","  clearTimeout(saveTimer);","  saveTimer = setTimeout(flushDB, 200);","}","","function flushDB(){","  clearTimeout(saveTimer);","  if (!idbReady || !db) return;","  idbPut(\"kv\", JSON.stringify(db), \"db\");","}","","async function initStorage(){","  try {","    idb = await openIDB();","    idbReady = true;"]}},{"n":2,"key":"podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt#1","sev":"low","title":"Квадратичный перебор id при импорте резервной копии","file":"podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt","line":422,"cwe_id":407,"cwe":"Inefficient Algorithmic Complexity","cwe_short":"Inefficient Algorithmic Complexity","source":"text(obj, \"id\")","sink":"while (used.contains(candidate))","why":"parse() разбирает присланный пользователю файл резервной копии; вызывающий код (AppViewModel.kt:728-736) ограничивает только размер файла в 16 МБ и ничем не ограничивает число элементов и длину id. Каждый элемент exercises/sessions/templates/weights/activities передаёт свой id в uniqueId (JsonBackup.kt:180, 211, 294, 337, 358). При совпадении uniqueId перебирает «$base-2», «$base-3», … и на каждой новой копии заново проверяет весь уже занятый набор: для N элементов с одинаковым id цикл делает ~N²/2 итераций, создавая новую строку на каждой. Элемент вида {\"id\":\"a\",\"name\":\"x\"} занимает около 22 байт, поэтому разрешённый файл в 2-16 МБ даёт 10^9-10^11 итераций — импорт висит десятки минут или часы, нагружая CPU. Никакого лимита на число элементов или на длину id нет (name/note обрезаются через take(), id — нет). Это не исключение, а зависание, поэтому catch (Throwable) в AppViewModel.kt:753 его не прерывает.","impact":"Пользователь, импортировавший присланный ему файл резервной копии, получает зависший импорт: приложение часами нагружает CPU и батарею, импорт не завершается, помогает только принудительная остановка. Данные не теряются, так как replaceAll выполняется после parse, поэтому low.","origin":"depth","agent":"sunfire-2","revised":false,"line_check":null,"line_cited":null,"in_change":null,"moved":[],"also":[],"code":{"start":402,"lines":["        val value = obj.opt(key) ?: return \"\"","        if (value == JSONObject.NULL) return \"\"","        return value.toString()","    }","","    private fun number(obj: JSONObject, key: String): Double? {","        if (!obj.has(key) || obj.isNull(key)) return null","        val value = obj.opt(key) ?: return null","        val result = when (value) {","            is Number -\u003e value.toDouble()","            is String -\u003e value.replace(',', '.').toDoubleOrNull()","            else -\u003e null","        }","        return result?.takeIf { it.isFinite() }","    }","","    private fun uniqueId(raw: String, used: MutableSet\u003cString\u003e): String {","        val base = raw.trim().takeIf { it.isNotBlank() } ?: newId()","        var candidate = base","        var counter = 2","        while (used.contains(candidate)) {","            candidate = \"$base-$counter\"","            counter++","        }","        used.add(candidate)","        return candidate","    }","","    private fun normalizeTime(raw: String, fallback: String): String {","        val text = raw.trim()","        val parts = text.split(\":\")","        if (parts.size \u003e= 2) {","            val hour = parts[0].toIntOrNull()","            val minute = parts[1].toIntOrNull()","            if (hour != null \u0026\u0026 minute != null \u0026\u0026 hour in 0..23 \u0026\u0026 minute in 0..59) {","                return hour.toString().padStart(2, '0') + \":\" + minute.toString().padStart(2, '0')","            }","        }","        return fallback","    }","}"]}},{"n":3,"key":"podhod/app.js#3","sev":"low","title":"HTML injection through profile name","file":"podhod/app.js","line":848,"cwe_id":79,"cwe":"Improper Neutralization of Input During Web Page Generation (XSS)","cwe_short":"Cross-site scripting","source":"db.settings.name","sink":"'\u003ch1 class=\"t-title greet-title\"\u003e' + greeting() + '\u003c/h1\u003e\u003c/div\u003e'","why":"greeting() concatenates db.settings.name without esc(), and homeHTML() puts the result into innerHTML. The name is set from the settings input at line 1969 and from imported backups. CSP blocks inline scripts, so this is HTML injection; without CSP it is stored XSS.","impact":"A crafted name or backup can inject links or fake UI into the home screen. If CSP is absent or bypassed, script execution can read the coach token and training data from browser storage.","origin":"quick","agent":null,"revised":false,"line_check":null,"line_cited":null,"in_change":null,"moved":[],"also":[],"code":{"start":828,"lines":["  if (ui.tab === \"settings\") return settingsHTML();","  return homeHTML();","}","","function footHTML(){","  return '\u003cdiv class=\"app-foot\"\u003eNikkDevelop · прототип ' + APP_VERSION + '\u003c/div\u003e';","}","","/* ============ Экран: Сегодня ============ */","","function homeHTML(){","  const s = activeSession();","  const today = todayISO();","  const todayDow = ((new Date().getDay() + 6) % 7) + 1;","  const plan = db.schedule.find(x =\u003e x.on \u0026\u0026 x.dow === todayDow);","  const next = nextPlanned(todayDow);","  const lastFinished = db.sessions.filter(x =\u003e x.end).slice(-1)[0];","  const week = weekStats();","","  let html = '\u003cdiv class=\"greet\"\u003e\u003cdiv class=\"t-label\"\u003e' + humanDateLong(today) + '\u003c/div\u003e' +","    '\u003ch1 class=\"t-title greet-title\"\u003e' + greeting() + '\u003c/h1\u003e\u003c/div\u003e';","","  if (!db.seenOnboarding \u0026\u0026 !db.sessions.length \u0026\u0026 !(db.weights || []).length){","    html += '\u003csection class=\"section\" style=\"margin-top:0\"\u003e\u003cdiv class=\"card\"\u003e' +","      '\u003ch2 class=\"t-label\"\u003eС чего начать\u003c/h2\u003e' +","      '\u003cdiv class=\"hero-title\"\u003eТри шага\u003c/div\u003e' +","      '\u003col class=\"onb-list\"\u003e' +","        '\u003cli\u003eЗадай отдых и дни тренировок в настройках, если хочешь план на сегодня.\u003c/li\u003e' +","        '\u003cli\u003eНачни тренировку и добавь упражнения из справочника, вес и повторы подставятся сами.\u003c/li\u003e' +","        '\u003cli\u003eНа вкладке «Тело» запиши вес и шаги, чтобы видеть динамику.\u003c/li\u003e' +","      '\u003c/ol\u003e' +","      '\u003cdiv class=\"last-workout-actions\"\u003e\u003cbutton class=\"btn-primary\" data-act=\"start-empty\"\u003eНачать тренировку\u003c/button\u003e' +","      '\u003cbutton class=\"btn-ghost\" data-act=\"go-settings\"\u003eНастройки\u003c/button\u003e\u003c/div\u003e' +","      '\u003cbutton class=\"btn-text\" style=\"margin-top:8px\" data-act=\"dismiss-onboarding\"\u003eПонятно, скрыть\u003c/button\u003e' +","      '\u003c/div\u003e\u003c/section\u003e';","  }","","  const planName = plan \u0026\u0026 plan.title ? plan.title.trim().toLowerCase() : \"\";","  const planTmpl = planName ? db.templates.find(t =\u003e t.name.trim().toLowerCase() === planName) : null;","  const quickList = db.templates.filter(t =\u003e t !== planTmpl);","  const quickTemplates = quickList.length"]}},{"n":4,"key":"podhod/app.js#4","sev":"low","title":"Cross-site scripting (stored)","file":"podhod/app.js","line":892,"cwe_id":79,"cwe":"Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')","cwe_short":"Cross-site scripting","source":"plan.from / plan.to (db.schedule row loaded from an imported JSON)","sink":"'\u003cdiv class=\"plan-time\"\u003e' + plan.from + ' - ' + plan.to + '\u003c/div\u003e'","why":"homeHTML() writes the schedule row's from/to fields straight into the page string; the same fields are written at line 907 for the next planned day. Nothing escapes them (the app's own esc() helper exists at line 106 and is used for plan.title at line 891, but not for from/to). The values come from db.schedule, which the import handler fills verbatim: the change listener on #import-file (lines 2017-2028) does JSON.parse of the chosen file, checks only Array.isArray(data.exercises) and passes it to parseDB (line 270), which merges the row objects without touching their strings; the settings input at line 1998 stores t.value the same way. An attacker who sends the user a crafted backup file and gets it imported (the 'Импорт JSON' button, line 1484) can put e.g. from=\"\u003cimg src=x onerror=...\u003e\" in a row with on:true and dow equal to the current weekday, so the payload is rendered on the default Home tab at the next render(), into the innerHTML sink at line 792. Requires the user to import the file, hence low.","impact":"Script runs in the origin of the local server (http://127.0.0.1:8765): it can read db.settings.coachToken from localStorage/IndexedDB, call /api/token and /api/coach with the owner's token and Mistral key, and read or rewrite the whole training diary.","origin":"depth","agent":"sunfire-1","revised":false,"line_check":null,"line_cited":null,"in_change":null,"moved":[],"also":[],"code":{"start":872,"lines":["","  if (s){","    const running = timerRunning(s);","    html += '\u003csection class=\"section\" style=\"margin-top:0\"\u003e\u003cdiv class=\"card\"\u003e' +","      '\u003cdiv class=\"last-workout-top\"\u003e\u003ch2 class=\"t-label\"\u003eИдёт тренировка\u003c/h2\u003e' +","        '\u003cspan class=\"row\" style=\"gap:8px;align-items:center\"\u003e' +","          '\u003cspan class=\"t-hero-num\" id=\"elapsed\"\u003e' + hhmm(sessionElapsed(s)) + '\u003c/span\u003e' +","          '\u003cbutton class=\"timer-btn' + (running ? ' is-on' : '') + '\" data-act=\"session-timer\" aria-label=\"' +","            (running ? \"Пауза тренировки\" : \"Запустить таймер тренировки\") + '\"\u003e' + (running ? ICONS.pause : ICONS.play) + '\u003c/button\u003e' +","        '\u003c/span\u003e\u003c/div\u003e' +","      '\u003cdiv class=\"last-workout-sub\"\u003e' + exWord(s.items.length) + ' · ' + setWord(sessionSets(s)) + ' · ' + fmtNum(sessionVolume(s)) + ' кг' +","        (running ? '' : ' · на паузе') + '\u003c/div\u003e' +","      '\u003cdiv class=\"last-workout-actions\"\u003e' +","        '\u003cbutton class=\"btn-primary\" style=\"max-width:170px\" data-act=\"tab\" data-arg=\"workout\"\u003eПродолжить\u003c/button\u003e' +","        '\u003cbutton class=\"btn-ghost\" data-act=\"finish-workout\"\u003eЗакончить\u003c/button\u003e' +","      '\u003c/div\u003e\u003c/div\u003e\u003c/section\u003e';","  } else if (plan){","    html += '\u003csection class=\"section\" style=\"margin-top:0\"\u003e\u003cdiv class=\"card\"\u003e' +","      '\u003ch2 class=\"t-label\"\u003eПлан на сегодня\u003c/h2\u003e' +","      '\u003cdiv class=\"hero-title\"\u003e' + (plan.title ? esc(plan.title) : \"Тренировка\") + '\u003c/div\u003e' +","      '\u003cdiv class=\"plan-time\"\u003e' + plan.from + ' - ' + plan.to + '\u003c/div\u003e' +","      (planTmpl ? '\u003cdiv class=\"last-workout-sub\"\u003e' + exWord(planTmpl.items.length) + '\u003c/div\u003e' : '') +","      '\u003cdiv class=\"last-workout-actions\"\u003e' +","        (planTmpl","          ? '\u003cbutton class=\"btn-primary\" data-act=\"start-template\" data-arg=\"' + planTmpl.id + '\"\u003eНачать\u003c/button\u003e'","          : '\u003cbutton class=\"btn-primary\" data-act=\"start-empty\"\u003eНачать\u003c/button\u003e') +","      '\u003c/div\u003e' +","      quickTemplates +","      '\u003cbutton class=\"btn-text\" style=\"margin-top:8px\" data-act=\"go-settings\"\u003eИзменить расписание\u003c/button\u003e' +","      '\u003c/div\u003e\u003c/section\u003e';","  } else {","    html += '\u003csection class=\"section\" style=\"margin-top:0\"\u003e\u003cdiv class=\"card\"\u003e' +","      '\u003ch2 class=\"t-label\"\u003eСегодня\u003c/h2\u003e' +","      '\u003cdiv class=\"hero-title\"\u003eОтдых\u003c/div\u003e' +","      (next","        ? '\u003cdiv class=\"plan-time\"\u003eСледующая: ' + DAY_SHORT[next.dow-1] + ', ' + next.from + ' - ' + next.to +","          (next.title ? ' · ' + esc(next.title) : '') + '\u003c/div\u003e'","        : '\u003cdiv class=\"last-workout-sub\"\u003eРасписание не задано, но это не повод пропускать\u003c/div\u003e') +","      '\u003cdiv class=\"last-workout-actions\"\u003e\u003cbutton class=\"btn-primary\" data-act=\"start-empty\"\u003eНачать всё равно\u003c/button\u003e\u003c/div\u003e' +","      quickTemplates +","      (next ? '' : '\u003cbutton class=\"btn-text\" style=\"margin-top:8px\" data-act=\"go-settings\"\u003eНастроить расписание\u003c/button\u003e') +"]}},{"n":5,"key":"podhod/app.js#5","sev":"low","title":"Cross-site scripting (stored)","file":"podhod/app.js","line":1472,"cwe_id":79,"cwe":"Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')","cwe_short":"Cross-site scripting","source":"x.from / x.to (db.schedule row loaded from an imported JSON)","sink":"value=\"' + x.from + '\"","why":"settingsHTML() renders every schedule row as an input whose value attribute is built with the raw stored string (line 1472 for from, line 1473 for to); neighbouring fields escape their values (line 1476 esc(...title), line 1449 esc(name)), so this is a gap, not a convention. Because the injection is inside value=\"...\", a crafted from of '\"\u003e\u003cimg src=x onerror=...\u003e' closes the attribute and the tag. The values are attacker-supplied through the import path (lines 2017-2028 -\u003e parseDB line 270, which does not sanitize schedule rows) and are rendered as soon as the victim opens Settings, into the innerHTML sink at line 792. Requires importing a crafted backup, hence low.","impact":"The injected script runs on the local server origin when the user opens Settings and can read the stored coach token and the whole diary, then spend the owner's Mistral key through /api/coach.","origin":"depth","agent":"sunfire-1","revised":false,"line_check":null,"line_cited":null,"in_change":null,"moved":[],"also":[],"code":{"start":1452,"lines":["  html += '\u003csection class=\"section\"\u003e\u003cdiv class=\"section-head\"\u003e\u003ch2 class=\"t-label\"\u003eПрофиль\u003c/h2\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"field-group\"\u003e\u003cdiv class=\"field-label-row\"\u003e\u003clabel class=\"field-label\" for=\"profile-height\"\u003eРост, см\u003c/label\u003e\u003c/div\u003e' +","    '\u003cinput class=\"text-input\" id=\"profile-height\" type=\"number\" min=\"100\" max=\"250\" inputmode=\"numeric\" data-inp=\"profile-height\" placeholder=\"182\" value=\"' + (num(st.heightCm) || 182) + '\"\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"field-group\"\u003e\u003cdiv class=\"field-label-row\"\u003e\u003clabel class=\"field-label\" for=\"profile-age\"\u003eВозраст\u003c/label\u003e\u003c/div\u003e' +","    '\u003cinput class=\"text-input\" id=\"profile-age\" type=\"number\" min=\"10\" max=\"100\" inputmode=\"numeric\" data-inp=\"profile-age\" placeholder=\"18\" value=\"' + (num(st.age) || 18) + '\"\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"chip-row\"\u003e' +","      '\u003cbutton class=\"btn-quiet' + (st.sex !== \"f\" ? ' is-active' : '') + '\" data-act=\"set-sex\" data-arg=\"m\"\u003eПарень\u003c/button\u003e' +","      '\u003cbutton class=\"btn-quiet' + (st.sex === \"f\" ? ' is-active' : '') + '\" data-act=\"set-sex\" data-arg=\"f\"\u003eДевушка\u003c/button\u003e' +","    '\u003c/div\u003e' +","    '\u003cp class=\"hint-text\"\u003eРост, возраст и пол уходят тренеру вместе со сводкой, чтобы он точнее оценивал вес.\u003c/p\u003e\u003c/section\u003e';","","  html += '\u003csection class=\"section\"\u003e\u003cdiv class=\"section-head\"\u003e\u003ch2 class=\"t-label\"\u003eОтдых между подходами\u003c/h2\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"chip-row\"\u003e' + [60,90,120,150,180,240].map(v =\u003e","      '\u003cbutton class=\"btn-quiet' + (db.settings.rest === v ? ' is-active' : '') + '\" data-act=\"set-rest\" data-arg=\"' + v + '\"\u003e' +","      (v/60) + ' мин\u003c/button\u003e').join(\"\") + '\u003c/div\u003e\u003c/section\u003e';","","  html += '\u003csection class=\"section\"\u003e\u003cdiv class=\"section-head\"\u003e\u003ch2 class=\"t-label\"\u003eДни тренировок и время\u003c/h2\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"sched-editor\"\u003e' + db.schedule.map((x, i) =\u003e","      '\u003cdiv class=\"sched-row' + (x.on ? '' : ' is-off') + '\"\u003e' +","        '\u003cbutton class=\"btn-quiet' + (x.on ? ' is-active' : '') + '\" data-act=\"sched-toggle\" data-arg=\"' + i + '\" aria-pressed=\"' + (x.on ? 'true' : 'false') + '\"\u003e' + dayNames[x.dow-1] + '\u003c/button\u003e' +","        '\u003cinput class=\"text-input time-input\" type=\"time\" value=\"' + x.from + '\" data-inp=\"sched-from\" data-arg=\"' + i + '\"' + (x.on ? '' : ' disabled') + ' aria-label=\"Начало, ' + dayNames[x.dow-1] + '\"\u003e' +","        '\u003cinput class=\"text-input time-input\" type=\"time\" value=\"' + x.to + '\" data-inp=\"sched-to\" data-arg=\"' + i + '\"' + (x.on ? '' : ' disabled') + ' aria-label=\"Конец, ' + dayNames[x.dow-1] + '\"\u003e' +","      '\u003c/div\u003e').join(\"\") + '\u003c/div\u003e' +","    '\u003cdiv class=\"field-group\"\u003e\u003cdiv class=\"field-label-row\"\u003e\u003clabel class=\"field-label\" for=\"sched-title\"\u003eНазвание плана\u003c/label\u003e\u003c/div\u003e' +","    '\u003cinput class=\"text-input\" id=\"sched-title\" type=\"text\" data-inp=\"sched-title\" placeholder=\"Например: пуш / пул / ноги\" value=\"' + esc((db.schedule.find(x =\u003e x.title) || {}).title || \"\") + '\"\u003e\u003c/div\u003e' +","  '\u003c/section\u003e';","","  html += '\u003csection class=\"section\"\u003e\u003cdiv class=\"section-head\"\u003e\u003ch2 class=\"t-label\"\u003eДанные\u003c/h2\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"inline-actions\"\u003e' +","      '\u003cbutton class=\"btn-quiet\" data-act=\"export-workouts\"\u003eЭкспорт тренировок\u003c/button\u003e' +","      '\u003cbutton class=\"btn-quiet\" data-act=\"export-json\"\u003eБэкап JSON\u003c/button\u003e' +","      '\u003cbutton class=\"btn-quiet\" data-act=\"export-csv\"\u003eЭкспорт CSV\u003c/button\u003e' +","      '\u003cbutton class=\"btn-quiet\" data-act=\"import-json\"\u003eИмпорт JSON\u003c/button\u003e' +","    '\u003c/div\u003e' +","    '\u003cp class=\"hint-text\"\u003eЭкспорт тренировок - JSON только с тренировками: даты, упражнения, вес, повторы, оценки и тоннаж. Подходит для разбора в Python, Excel или в Android-версии.\u003c/p\u003e' +","    '\u003cinput type=\"file\" id=\"import-file\" accept=\"application/json\" class=\"hidden\"\u003e\u003c/section\u003e';","","  html += snapshotsSectionHTML();","","  html += '\u003csection class=\"section\"\u003e\u003cdiv class=\"section-head\"\u003e\u003ch2 class=\"t-label\"\u003eТренер\u003c/h2\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"card\"\u003e\u003cp class=\"about-text\" style=\"margin-top:0\"\u003e' +"]}},{"n":6,"key":"podhod/app.js#2","sev":"low","title":"Stored HTML injection through imported exercise id","file":"podhod/app.js","line":1561,"cwe_id":79,"cwe":"Improper Neutralization of Input During Web Page Generation (XSS)","cwe_short":"Cross-site scripting","source":"e.id","sink":"data-arg=\"' + e.id + '\"","why":"Exercise ids from an imported backup are preserved by parseDB and inserted into the data-arg attribute without esc(). The string is later assigned to innerHTML at line 792. A crafted backup can break out of the attribute and add arbitrary HTML or action attributes. The server CSP blocks inline scripts, so the immediate impact is HTML/UI injection rather than script execution; without CSP it becomes stored XSS.","impact":"A malicious backup can alter the visible interface, inject fake controls or trigger existing data-changing actions when the user clicks. If CSP is missing or bypassed, it can execute script in the app origin and read the coach token from localStorage.","origin":"quick","agent":null,"revised":false,"line_check":null,"line_cited":null,"in_change":null,"moved":[],"also":[],"code":{"start":1541,"lines":["function filteredExercises(q){","  const needle = q.toLowerCase().trim();","  const score = (e) =\u003e {","    const n = e.name.toLowerCase();","    const a = (e.alt || \"\").toLowerCase();","    if (!needle) return 2;","    if (n.startsWith(needle)) return 0;","    if (n.includes(needle)) return 1;","    if (a.includes(needle)) return 2;","    return 99;","  };","  return db.exercises","    .map(e =\u003e ({e, sc: score(e)}))","    .filter(x =\u003e x.sc \u003c 99)","    .sort((x,y) =\u003e x.sc - y.sc || x.e.name.localeCompare(y.e.name))","    .slice(0, 40);","}","","function resultRowsHTML(list){","  if (!list.length) return '\u003cdiv class=\"empty\"\u003eНичего не найдено\u003c/div\u003e';","  return list.map(({e}) =\u003e '\u003cbutton class=\"result-row\" data-act=\"ex-add\" data-arg=\"' + e.id + '\"\u003e' +","    '\u003cspan class=\"result-name\"\u003e' + esc(e.name) + '\u003c/span\u003e' +","    '\u003cspan class=\"result-group\"\u003e' + groupDot(e.group) + e.group + '\u003c/span\u003e\u003c/button\u003e').join(\"\");","}","","function addExerciseSheetHTML(){","  const list = filteredExercises(ui.sheetQuery);","  return '\u003ch3 class=\"t-title\"\u003eДобавить упражнение\u003c/h3\u003e' +","    '\u003cdiv class=\"search-wrap\"\u003e\u003cspan class=\"search-icon\"\u003e' + ICONS.search + '\u003c/span\u003e' +","    '\u003cinput class=\"search-input\" id=\"ex-search\" placeholder=\"Начни вводить название\" value=\"' + esc(ui.sheetQuery) + '\"\u003e\u003c/div\u003e' +","    '\u003cdiv class=\"result-list\" id=\"ex-list\"\u003e' + resultRowsHTML(list) + '\u003c/div\u003e' +","    '\u003cdiv class=\"sheet-actions\"\u003e' +","      '\u003cbutton class=\"btn-primary hidden\" id=\"ex-create-btn\" data-act=\"ex-create\" data-arg=\"\"\u003e\u003c/button\u003e' +","      '\u003cbutton class=\"btn-text\" data-act=\"close-sheet\"\u003eЗакрыть\u003c/button\u003e' +","    '\u003c/div\u003e';","}","","function newExerciseSheetHTML(){","  return '\u003ch3 class=\"t-title\"\u003eНовое упражнение\u003c/h3\u003e' +","    '\u003cdiv class=\"field-group\"\u003e\u003cdiv class=\"field-label-row\"\u003e\u003clabel class=\"field-label\" for=\"new-ex-name\"\u003eНазвание\u003c/label\u003e\u003c/div\u003e' +","    '\u003cinput class=\"text-input\" id=\"new-ex-name\" type=\"text\" placeholder=\"Например: тяга обратным хватом\"\u003e\u003c/div\u003e' +"]}},{"n":7,"key":"podhod/serve.js#2","sev":"low","title":"Access-control allowlist bypass (path casing)","file":"podhod/serve.js","line":371,"cwe_id":178,"cwe":"Improper Handling of Case Sensitivity","cwe_short":"Improper Handling of Case Sensitivity","source":"req.url","sink":"parts[0] === \"crashes\" || parts[0] === \"vps\" || parts[0] === \"tls\"","why":"serveStatic hides the crashes, vps and tls directories by comparing the first URL segment to those names with a case-sensitive exact match (line 371), but the path it then builds is resolved by the operating system: line 374 path.resolve(root, \".\" + urlPath) and line 378 fs.statSync(file). On the Windows host this app is meant to run on (readCoachToken writes the token with mode 0o600, a no-op on Windows, and serve.js is started on the user machine), the Win32 lookup is case-insensitive and also strips trailing dots and spaces, so \"/CRASHES/crashes-2026-12-13.jsonl\" or \"/crashes./crashes-2026-12-13.jsonl\" does not match line 371, passes the containment test at line 375 unchanged (the string still starts with root + path.sep) and statSync resolves it to the real crashes directory. handleCrash (line 310-313) writes exactly crashes-\u003cdate\u003e.jsonl, so the name is guessable. The same bypass reaches /VPS/deploy.sh, /vps/install.sh, /vps/podhod.service and, if the deployment has that directory, /TLS/\u003ckey file\u003e, which the author excluded at line 371 on purpose. Only the server host filesystem semantics decide whether the trick works, hence low.","impact":"Any unauthenticated client that can reach port 8765 (the server binds 0.0.0.0 and the unit opens 8765/tcp) can read the crash journal with other clients IPs, devices, app versions and stack traces, and the deployment scripts under vps/; on an HTTPS deployment the tls/ directory holding the certificate private key is covered by the same mismatch.","origin":"depth","agent":"sunfire-1","revised":false,"line_check":null,"line_cited":null,"in_change":null,"moved":[],"also":[],"code":{"start":351,"lines":["","function notFound(res){","  res.writeHead(404, {\"Content-Type\": \"text/plain; charset=utf-8\"});","  res.end(\"not found\");","}","","function serveStatic(req, res){","  let urlPath;","  try {","    urlPath = decodeURIComponent((req.url || \"/\").split(\"?\")[0]);","  } catch (e){","    // Битая percent-кодировка не должна ронять процесс.","    res.writeHead(400, {\"Content-Type\": \"text/plain; charset=utf-8\"});","    res.end(\"bad request\");","    return;","  }","  // На Windows обратный слэш становится разделителем уже после проверки сегментов,","  // поэтому такие URL не обслуживаем вовсе.","  if (urlPath.includes(\"\\\\\") || urlPath.includes(\"\\0\")) return notFound(res);","  const parts = urlPath.split(\"/\").filter(Boolean);","  if (parts.some(p =\u003e p.startsWith(\".\") ) || parts[0] === \"crashes\" || parts[0] === \"vps\" || parts[0] === \"tls\"){","    return notFound(res);","  }","  const file = path.resolve(root, \".\" + (parts.length ? urlPath : \"/index.html\"));","  if (file !== root \u0026\u0026 !file.startsWith(root + path.sep)) return notFound(res);","  let stat;","  try {","    stat = fs.statSync(file);","  } catch (e){","    return notFound(res);","  }","  if (!stat.isFile()) return notFound(res);","  const headers = {","    \"Content-Type\": types[path.extname(file)] || \"text/plain; charset=utf-8\",","    \"Content-Length\": String(stat.size),","    \"Cache-Control\": \"no-store\",","    \"X-Content-Type-Options\": \"nosniff\",","    \"Referrer-Policy\": \"no-referrer\",","    \"X-Frame-Options\": \"SAMEORIGIN\"","  };","  const localhost = /^(127\\.0\\.0\\.1|localhost)(:\\d+)?$/.test(String(req.headers.host || \"\"));"]}}]}</script>
+<script>(() => {
+  "use strict";
+  const dataEl = document.getElementById("sunfire-data");
+  let D;
+  try { D = JSON.parse(dataEl.textContent); } catch (e) { return; }
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const SEV = ["critical", "high", "medium", "low"];
+  const SEVNAME = { critical: "Critical", high: "High", medium: "Medium", low: "Low" };
+  const SEVACC = { critical: "var(--red-accent)", high: "var(--orange-accent)", medium: "var(--yellow-accent)", low: "var(--gray-accent)" };
+  const MARKS = { confirmed: ["Confirmed", "ok", "m-confirmed"], fp: ["False positive", "fp", "m-fp"], risk: ["Accepted risk", "risk", "m-risk"] };
+  const BIDI = /[\u202A-\u202E\u2066-\u2069\u200E\u200F\u061C]/g;
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const BT = "\x60";
+  const DOT = " \u00b7 ";
+  const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const S = { theme: "system", sev: "all", group: "severity", q: "", status: "all", sel: null, closed: new Set(), open: true, expanded: new Set(), pending: null, meta: false, cov: false, tools: false, gone: false, live: null, allFolders: false, allFiles: false };
+
+  /* storage: marks and the theme stay in this browser */
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* storage off */ } },
+  };
+  const marksKey = () => "sunfire-marks:" + D.run_id;
+  const getMarks = () => { try { const m = JSON.parse(store.get(marksKey()) || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; } };
+  const markOf = (f, m) => (own(m, f.key) && own(MARKS, m[f.key]) ? m[f.key] : null);
+  const setMark = (f, mk) => { const all = getMarks(); if (all[f.key] === mk) delete all[f.key]; else all[f.key] = mk; store.set(marksKey(), JSON.stringify(all)); };
+  const theme = store.get("sunfire-theme");
+  if (theme === "light" || theme === "dark") S.theme = theme;
+
+  /* building the page: text nodes only, direction controls shown */
+  function txt(s) {
+    s = s == null ? "" : String(s);
+    BIDI.lastIndex = 0;
+    if (!BIDI.test(s)) return document.createTextNode(s);
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    BIDI.lastIndex = 0;
+    while ((m = BIDI.exec(s))) {
+      if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
+      const c = document.createElement("span");
+      c.className = "ctl";
+      c.title = "invisible direction control";
+      c.textContent = "U+" + m[0].charCodeAt(0).toString(16).toUpperCase().padStart(4, "0");
+      frag.appendChild(c);
+      last = m.index + m[0].length;
+    }
+    if (last < s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+    return frag;
+  }
+  function add(e, kids) {
+    for (const k of kids) {
+      if (k == null || k === false || k === "") continue;
+      if (Array.isArray(k)) add(e, k);
+      else if (typeof k === "object" && k.nodeType) e.appendChild(k);
+      else e.appendChild(txt(k));
+    }
+    return e;
+  }
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    if (attrs) for (const k of Object.keys(attrs)) {
+      const v = attrs[k];
+      if (v == null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+      else e.setAttribute(k, v === true ? "" : String(v));
+    }
+    return add(e, kids);
+  }
+  function svg(viewBox, cls, parts) {
+    const s = document.createElementNS(SVGNS, "svg");
+    s.setAttribute("viewBox", viewBox);
+    s.setAttribute("aria-hidden", "true");
+    if (cls) s.setAttribute("class", cls);
+    for (const p of parts) {
+      const el = document.createElementNS(SVGNS, p[0]);
+      for (const k of Object.keys(p[1])) el.setAttribute(k, p[1][k]);
+      s.appendChild(el);
+    }
+    return s;
+  }
+  const fill = (el, ...kids) => { el.replaceChildren(); return add(el, kids); };
+  const logo = () => svg("0 0 32 32", null, [["path", { d: "M16 2v5M16 25v5M2 16h5M25 16h5M6.1 6.1l3.5 3.5M22.4 22.4l3.5 3.5M6.1 25.9l3.5-3.5M22.4 9.6l3.5-3.5", stroke: "#fa500f", "stroke-width": "3", "stroke-linecap": "round", fill: "none" }], ["circle", { cx: "16", cy: "16", r: "6.5", fill: "#fa500f" }]]);
+  const chevron = () => svg("0 0 10 10", "chev", [["path", { d: "M2 3.5l3 3 3-3", stroke: "currentColor", fill: "none", "stroke-width": "1.5" }]]);
+  const plural = (n, w, p) => n + " " + (n === 1 ? w : (p || w + "s"));
+  const fid = (f) => "F" + f.n;
+  const at = (f) => f.file + ":" + f.line;
+  const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);
+  const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+  const wide = () => innerWidth >= 1100;
+  const sevMark = (s, cls) => h("span", { class: (cls || "sev") + " s-" + s }, h("span", { class: "shape" }), SEVNAME[s]);
+  const cweTag = (f) => h("span", { class: "tag" }, f.cwe_id ? h("a", { href: "https://cwe.mitre.org/data/definitions/" + num(f.cwe_id) + ".html", target: "_blank", rel: "noopener noreferrer" }, "CWE-" + num(f.cwe_id)) : null, f.cwe_id ? "\u00a0" : null, f.cwe_short);
+  const copyBtn = (value, label, msg) => h("button", { class: "copy", type: "button", onclick: (e) => { e.stopPropagation(); copy(value, msg || "Copied"); } }, label);
+  function fmtDate(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return h("span", null, String(iso || ""));
+    const opts = { month: "short", day: "numeric" };
+    if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+    return h("span", { title: d.toString() }, d.toLocaleDateString("en-US", opts) + ", " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+  }
+  function fmtDuration(ms) {
+    if (!(ms >= 0)) return "";
+    const s = Math.round(ms / 1000);
+    if (s < 60) return s + " s";
+    const m = Math.floor(s / 60);
+    if (m < 10) return m + " min " + (s % 60) + " s";
+    if (m < 60) return m + " min";
+    return Math.floor(m / 60) + " h " + (m % 60) + " min";
+  }
+  const duration = () => fmtDuration(Date.parse(D.finished) - Date.parse(D.started));
+
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => t.classList.remove("on"), 1800);
+  }
+  function copy(value, msg) {
+    const done = () => toast(msg || "Copied");
+    const fallback = () => {
+      const ta = h("textarea", { readonly: true, style: "position:fixed;top:0;left:0;opacity:0" });
+      ta.value = value;
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.remove();
+      if (ok) done(); else toast("Could not copy: your browser blocked it");
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(value).then(done, fallback);
+    else fallback();
+  }
+  function download(name, type, body) {
+    const url = URL.createObjectURL(new Blob([body], { type: type }));
+    const a = h("a", { href: url, download: name });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    toast("Downloading " + name);
+  }
+  const darkMQ = matchMedia("(prefers-color-scheme: dark)");
+  function applyTheme() { document.documentElement.dataset.theme = S.theme === "system" ? (darkMQ.matches ? "dark" : "light") : S.theme; }
+
+  /* header, live strip, summary */
+  function renderHeader() {
+    const meta = [h("span", null, D.kind)];
+    if (D.finished) meta.push(h("span", null, "finished ", fmtDate(D.finished)), h("span", null, duration()));
+    else meta.push(h("span", null, "started ", fmtDate(D.started)));
+    meta.push(h("span", null, "Scope: ", D.scope));
+    if (D.commit) meta.push(h("span", null, "commit ", h("span", { class: "mono" }, D.commit)));
+    const label = { system: ["\u25d0", "System"], light: ["\u2600", "Light"], dark: ["\u263e", "Dark"] }[S.theme];
+    /* In one column the meta line keeps to one line; a click shows all of it. */
+    const metaEl = h("div", { class: "meta" + (S.meta ? " full" : ""), onclick: () => { S.meta = !S.meta; metaEl.classList.toggle("full", S.meta); } }, meta);
+    fill($("#hdr"),
+      h("div", { style: "min-width:0" }, h("div", { class: "brand" }, logo(), "Sunfire Review"), h("h1", null, D.repo_name), metaEl),
+      h("div", { class: "hdr-actions" },
+        h("button", { class: "iconbtn", type: "button", title: "Theme: " + label[1].toLowerCase() + " (system, light or dark)", "aria-label": "Theme: " + label[1], onclick: () => { S.theme = { system: "light", light: "dark", dark: "system" }[S.theme] || "system"; store.set("sunfire-theme", S.theme === "system" ? null : S.theme); applyTheme(); renderHeader(); } }, h("span", null, label[0], h("span", { class: "tlab" }, " " + label[1]))),
+        h("button", { class: "iconbtn", type: "button", title: "Keyboard shortcuts", onclick: () => $("#help").classList.toggle("on") }, "?")));
+  }
+  function renderLive() {
+    const box = $("#live");
+    if (D.finished) { box.hidden = true; box.replaceChildren(); return; }
+    box.hidden = false;
+    const st = S.live || D.status;
+    const running = D.live && !S.gone;
+    let msg = st.summary;
+    if (S.gone) msg = "This page no longer updates: the session that served it has closed. The saved report.html in the run folder still opens.";
+    else if (!D.live) msg = "This copy was written while the scan was running: " + D.status.summary;
+    const kids = [
+      running ? h("span", { class: "dot" }) : null,
+      h("span", { class: "txt", role: "status" }, h("b", null, running ? D.kind + " running" : "Not finished"), DOT, msg, running ? DOT + fmtDuration(Date.now() - Date.parse(D.started)) + " elapsed" : null),
+    ];
+    if (S.pending && running) {
+      const n = S.pending.findings.length - D.findings.length;
+      kids.push(h("button", { class: "btn", type: "button", onclick: applyPending }, n > 0 ? "Show " + plural(n, "new finding") : "Show the latest"));
+    }
+    if (num(st.files)) kids.push(h("div", { class: "bar" }, h("i", { style: "width:" + pct(num(st.done), num(st.files)) + "%" })));
+    fill(box, h("div", { class: "live" }, kids));
+  }
+  function openCoverage(e) {
+    const d = $("#cov");
+    if (d) { d.open = true; if (e) { e.preventDefault(); d.scrollIntoView({ block: "start" }); } }
+  }
+  /* The summary's pieces, built afresh at each call: the wide cards and the one-column strip each take their own. */
+  function summaryParts() {
+    const c = D.counts, n = D.findings.length, cv = D.cov;
+    const sevs = SEV.filter((s) => num(c[s]));
+    const P = {};
+    P.headline = D.discovering
+      ? h("div", { class: "headline" }, "No findings yet ", h("small", null, "the scan is still mapping the entry points"))
+      : h("div", { class: "headline" }, plural(n, "finding") + (D.finished ? "" : " so far"), " ", n ? h("small", null, "in " + plural(num(D.files_with_findings), "file")) : null);
+    P.sevbar = sevs.length ? h("div", { class: "sevbar" }, sevs.map((s) => h("i", { style: "flex:" + num(c[s]) + ";background:" + SEVACC[s] }))) : null;
+    P.sevline = sevs.length ? h("div", { class: "sevline" }, sevs.map((s) => h("span", { class: "sev s-" + s }, h("span", { class: "shape" }), num(c[s]) + " " + s))) : null;
+    P.notes = [
+      !n && !D.discovering ? h("div", { class: "covnote" }, D.finished ? "No finding in the reviewed files." : "No finding in the files reviewed so far.") : null,
+      D.in_change != null && n ? h("div", { class: "covnote" }, num(D.in_change) + " of them in the changed lines.") : null,
+    ];
+    P.merged = D.merged ? h("div", { class: "honest" }, plural(num(D.merged), "duplicate report") + " of the same flow merged into other findings.") : null;
+    const seg = (cls, v, T) => h("i", { class: cls, style: "width:" + (T ? 100 * v / T : 0) + "%" });
+    const leg = (color, v, words) => h("span", null, h("span", { class: "sw", style: "background:" + color }), h("b", null, String(v)), " " + words);
+    const details = h("a", { href: "#cov", onclick: openCoverage }, "Details");
+    let label, bar, legend, note, short;
+    if (cv.kind === "quick") {
+      const T = num(cv.eligible), nr = num(cv.not_read) + num(cv.read_bulk) + num(cv.searched_only), read = num(cv.read_full) + num(cv.read_part);
+      label = "declared by the scanning agent";
+      bar = [seg("c1", num(cv.read_full), T), seg("c2", num(cv.read_part), T), seg("c3", nr, T)];
+      legend = [leg("var(--text-default)", num(cv.read_full), "read in full"), leg("var(--text-muted)", num(cv.read_part), "read in part"), leg("var(--border-darker)", nr, "not read")];
+      short = [h("b", null, read + " of " + T + " files read"), nr ? ", " + nr + " not read" : ""];
+      note = ["The quick pass read " + read + " of " + T + " files in scope, " + pct(num(cv.lines_read), num(cv.lines_total)) + "% of their lines. "];
+      if (nr) {
+        const names = new Map();
+        for (const p of D.not_reached) { const b = p.split("/").pop(); names.set(b, (names.get(b) || 0) + 1); }
+        const top = Array.from(names).sort((a, b) => b[1] - a[1])[0];
+        note.push(nr + (nr === 1 ? " was" : " were") + " not read");
+        if (top && top[1] >= 3 && top[1] < nr) note.push(": ", top[1] + " ", h("code", null, top[0]), " files and " + (nr - top[1]) + " other" + (nr - top[1] === 1 ? "" : "s"));
+        else if (top && top[1] >= 3) note.push(": all of them ", h("code", null, top[0]), " files");
+        note.push(". ");
+        if (num(cv.read_bulk)) note.push(plural(num(cv.read_bulk), "file") + " only went through scripts whose output the model did not see in full. ");
+        if (num(cv.searched_only)) note.push(plural(num(cv.searched_only), "file") + " only showed up in search results. ");
+      } else note.push("Every file in scope was read. ");
+      note.push(details);
+    } else if (cv.kind === "depth") {
+      const T = num(cv.eligible), d = num(cv.depth_done), nr = num(cv.not_reached), q = Math.max(0, T - d - nr);
+      label = "from the depth plan";
+      bar = [seg("c1", d, T), seg("c2", q, T), seg("c3", nr, T)];
+      short = [h("b", null, d + " of " + T + " files in depth"), nr ? ", " + nr + " not reached" : ""];
+      legend = [leg("var(--text-default)", d, "reviewed by sub-agents"), leg("var(--text-muted)", q, "read by the quick pass only"), leg("var(--border-darker)", nr, "not reached")];
+      note = [plural(num(cv.agents), "sub-agent") + " reviewed " + d + " of " + T + " files in depth" + (num(cv.depth_files) > d ? " (" + num(cv.depth_files) + " planned)" : "") + ". " + (nr ? plural(nr, "file") + (nr === 1 ? " was" : " were") + " reached by neither pass. " : "Every file in scope was reached. "), details];
+    } else {
+      const T = num(cv.files), done = num(cv.done), w = num(cv.working), fl = num(cv.failed);
+      label = D.mode === "repository" ? "files selected for review" : "files in the change";
+      bar = [seg("c1", done, T), seg("c2", w, T), seg("c3", fl, T)];
+      legend = [leg("var(--text-default)", done, "reviewed")];
+      short = D.discovering ? [h("b", null, "mapping the entry points")] : [h("b", null, done + " of " + T + " files reviewed"), done < T && D.finished ? ", incomplete" : ""];
+      if (w) legend.push(leg("var(--text-muted)", w, "not finished"));
+      if (fl) legend.push(leg("var(--border-darker)", fl, "failed or not reached"));
+      if (D.discovering) note = ["Mapping the entry points: " + plural(num(cv.entry_points), "entry point") + " recorded so far. The files to review are chosen next."];
+      else if (done === T) note = [T ? "Every file was reviewed. " : "No file selected. ", T ? details : null];
+      else {
+        const list = D.incomplete.length <= 12 ? D.incomplete.map((x, i) => [i ? ", " : ": ", h("code", null, x[0]), " (" + x[1] + ")"]) : null;
+        note = [h("b", null, "Incomplete"), ", " + plural(T - done, "file") + " not reviewed", list, ". ", details];
+      }
+    }
+    Object.assign(P, { label, bar, legend, note, short });
+    P.honest = h("div", { class: "honest" }, "A language model read this code; it did not run it. Treat findings as leads to check, and files not reached as unreviewed.");
+    return P;
+  }
+  function renderSummary() {
+    const W = summaryParts(), N = summaryParts(), M = summaryParts();
+    const fcard = h("div", { class: "card wide-only" }, h("div", { class: "cardlabel" }, h("span", null, "Findings")), W.headline, W.sevbar, W.sevline, W.notes, W.merged);
+    const ccard = h("div", { class: "card wide-only" },
+      h("div", { class: "cardlabel" }, h("span", null, "Coverage"), h("span", null, W.label)),
+      h("div", { class: "covbar" }, W.bar),
+      h("div", { class: "legend" }, W.legend),
+      h("div", { class: "covnote" }, W.note),
+      W.honest);
+    /* One column: the findings line and its severity bar, then one line of coverage that opens the rest. */
+    const panel = h("div", { class: "covpanel", id: "covpanel", hidden: !S.cov },
+      h("div", { class: "covsrc" }, N.label),
+      h("div", { class: "covbar" }, N.bar), h("div", { class: "legend" }, N.legend), h("div", { class: "covnote" }, N.note), N.merged, N.honest);
+    const toggle = h("button", { class: "covtoggle", type: "button", "aria-expanded": String(S.cov), "aria-controls": "covpanel", onclick: () => { S.cov = !S.cov; panel.hidden = !S.cov; toggle.setAttribute("aria-expanded", String(S.cov)); } },
+      chevron(), h("span", null, "Coverage: ", N.short), h("span", { class: "covbar" }, M.bar));
+    const strip = h("div", { class: "card strip narrow-only" }, h("div", { class: "strip-top" }, N.headline), N.sevbar, N.notes, toggle, panel);
+    fill($("#summary"), fcard, ccard, strip);
+  }
+
+  /* toolbar */
+  function filtered() {
+    const q = S.q.trim().toLowerCase(), m = getMarks();
+    return D.findings.filter((f) => {
+      if (S.sev !== "all" && f.sev !== S.sev) return false;
+      const mk = markOf(f, m);
+      if (S.status === "todo" && mk) return false;
+      if (S.status !== "all" && S.status !== "todo" && mk !== S.status) return false;
+      if (q && (f.title + " " + f.file + " " + f.cwe + " " + f.cwe_short + " CWE-" + f.cwe_id + " " + f.why + " " + f.impact + " " + f.source + " " + f.sink + " " + fid(f)).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  const fileBase = () => ("sunfire-" + D.repo_name + "-" + D.run_id).replace(/[^\w.-]+/g, "_");
+  function exportJson() {
+    const m = getMarks();
+    return {
+      tool: "Sunfire Review", run: D.run_id, repository: D.repo_name, scan: D.kind, scope: D.scope, commit: D.commit, started: D.started, finished: D.finished, counts: D.counts,
+      findings: D.findings.map((f) => Object.assign({ id: fid(f), key: f.key, severity: f.sev, title: f.title, cwe_id: f.cwe_id, cwe: f.cwe, file: f.file, line: f.line, source: f.source, sink: f.sink, reasoning: f.why, impact: f.impact, origin: f.origin, also_reported_at: f.also, mark: markOf(f, m) }, f.p2 || {})),
+    };
+  }
+  function exportMarkdown() {
+    const m = getMarks(), c = D.counts;
+    const out = ["# Sunfire Review of " + D.repo_name, "", "- Scan: " + D.kind + ", " + (D.finished ? "finished " + new Date(D.finished).toLocaleString() + " (" + duration() + ")" : "not finished, started " + new Date(D.started).toLocaleString()), "- Scope: " + D.scope + (D.commit ? ", commit " + D.commit : ""), "- Findings: " + D.findings.length + " (" + SEV.map((s) => num(c[s]) + " " + s).join(", ") + ")", "- Run: " + D.run_id, ""];
+    for (const f of D.findings) {
+      const mk = markOf(f, m);
+      out.push("## " + fid(f) + ". " + SEVNAME[f.sev] + ": " + f.title, "");
+      out.push("- Location: " + BT + at(f) + BT);
+      out.push("- Weakness: " + (f.cwe_id ? "CWE-" + f.cwe_id + " " : "") + (f.cwe || f.cwe_short));
+      out.push("- Source: " + BT + f.source + BT, "- Sink: " + BT + f.sink + BT);
+      if (mk) out.push("- Mark: " + MARKS[mk][0]);
+      if (f.also.length) out.push("- Also reported at: " + f.also.map((a) => BT + a.file + ":" + a.line + BT).join(", "));
+      out.push("", "What is wrong: " + f.why, "", "Impact: " + f.impact, "");
+      if (f.p2 && f.p2.fix) out.push("Suggested fix: " + f.p2.fix, "");
+    }
+    out.push("Findings come from reading the code, without running it. Each one is a hypothesis to confirm.", "");
+    return out.join("\n");
+  }
+  function slackSummary() {
+    const c = D.counts;
+    const top = D.findings.filter((f) => f.sev === "critical" || f.sev === "high").slice(0, 8);
+    return "Sunfire Review of " + D.repo_name + " (" + D.kind.toLowerCase() + "): " + plural(D.findings.length, "finding") + (D.finished ? "" : " so far") + ", " + SEV.filter((s) => num(c[s])).map((s) => num(c[s]) + " " + s).join(", ") + "." + top.map((f) => "\n\u2022 " + fid(f) + " " + SEVNAME[f.sev] + ": " + f.title + " (" + at(f) + ")").join("");
+  }
+  function renderToolbar() {
+    const bar = $("#toolbar");
+    if (!D.findings.length) { bar.hidden = true; bar.replaceChildren(); return; }
+    bar.hidden = false;
+    const c = D.counts;
+    const chip = (v, kids) => h("button", { class: "chip", type: "button", "aria-pressed": String(S.sev === v), onclick: () => { S.sev = v; renderToolbar(); renderList(); } }, kids);
+    const chips = [chip("all", ["All ", h("span", { class: "n" }, String(D.findings.length))])].concat(SEV.filter((s) => num(c[s])).map((s) => chip(s, [sevMark(s), " ", h("span", { class: "n" }, String(num(c[s])))])));
+    const groupBtn = (v, l) => h("button", { type: "button", "aria-pressed": String(S.group === v), onclick: () => { S.group = v; S.closed.clear(); renderToolbar(); renderList(); } }, l);
+    const q = h("input", { id: "q", type: "search", placeholder: "Search findings, files, CWE", "aria-label": "Search findings", autocomplete: "off" });
+    q.value = S.q;
+    q.addEventListener("input", () => { S.q = q.value; renderList(); syncUsed(); });
+    const sel = h("select", { class: "sel", id: "status", "aria-label": "Filter by mark" }, [["all", "All marks"], ["todo", "To review"], ["confirmed", "Confirmed"], ["fp", "False positive"], ["risk", "Accepted risk"]].map((o) => h("option", { value: o[0] }, o[1])));
+    sel.value = S.status;
+    sel.addEventListener("change", () => { S.status = sel.value; renderList(); syncUsed(); });
+    const pop = h("div", { class: "menu-pop", id: "menupop", role: "menu" });
+    const item = (label, fn) => h("button", { type: "button", role: "menuitem", onclick: () => { pop.classList.remove("open"); fn(); } }, label);
+    add(pop, [
+      item("Download findings (JSON)", () => download(fileBase() + "-findings.json", "application/json", JSON.stringify(exportJson(), null, 2) + "\n")),
+      item("Download findings (Markdown)", () => download(fileBase() + "-findings.md", "text/markdown", exportMarkdown())),
+      item("Download my marks (JSON)", () => download(fileBase() + "-marks.json", "application/json", JSON.stringify({ run: D.run_id, repository: D.repo_name, marks: getMarks() }, null, 2) + "\n")),
+      item("Copy summary for Slack", () => copy(slackSummary(), "Summary copied")),
+      item("Print or save as PDF", () => window.print()),
+    ]);
+    const files = D.links.filter((l) => l === "report.md" || l === "report.sarif");
+    if (files.length) add(pop, [h("hr"), files.map((l) => h("a", { href: l, target: "_blank", rel: "noopener", role: "menuitem" }, "Open " + l))]);
+    const lens = () => svg("0 0 16 16", null, [["circle", { cx: "7", cy: "7", r: "5", fill: "none", stroke: "currentColor", "stroke-width": "1.6" }], ["path", { d: "M11 11l3.5 3.5", fill: "none", stroke: "currentColor", "stroke-width": "1.6" }]]);
+    /* One column: grouping, search, the mark filter and Export sit behind one button, which counts the ones in use. */
+    const toggle = h("button", { class: "iconbtn tools-toggle narrow-only", id: "tools-toggle", type: "button", "aria-expanded": String(S.tools), "aria-controls": "tools", title: "Group, search, filter by mark, export", onclick: () => { S.tools = !S.tools; renderToolbar(); } });
+    function syncUsed() {
+      const used = (S.group !== "severity" ? 1 : 0) + (S.q.trim() ? 1 : 0) + (S.status !== "all" ? 1 : 0);
+      fill(toggle, lens(), "More", used ? h("span", { class: "n", title: used + " in use" }, String(used)) : null, S.tools ? " \u25b4" : " \u25be");
+    }
+    syncUsed();
+    fill(bar,
+      h("div", { class: "chips" }, chips),
+      toggle,
+      h("div", { class: "tools" + (S.tools ? "" : " shut"), id: "tools" },
+        h("span", { class: "tlabel" }, "Group"),
+        h("div", { class: "seg", role: "group", "aria-label": "Group by" }, groupBtn("severity", "Severity"), groupBtn("file", "File"), groupBtn("cwe", "Weakness")),
+        h("div", { class: "search" }, lens(), q, h("kbd", null, "/")),
+        sel,
+        h("span", { class: "spacer" }),
+        h("div", { class: "menu" }, h("button", { class: "iconbtn", type: "button", "aria-haspopup": "menu", onclick: (e) => { e.stopPropagation(); pop.classList.toggle("open"); } }, "Export \u25be"), pop)));
+  }
+
+  /* list */
+  function groups(list) {
+    if (S.group === "severity") return SEV.map((s) => ({ key: s, label: sevMark(s), items: list.filter((f) => f.sev === s) })).filter((g) => g.items.length);
+    const by = new Map();
+    for (const f of list) { const k = S.group === "file" ? f.file : f.cwe_short; if (!by.has(k)) by.set(k, []); by.get(k).push(f); }
+    const rank = (items) => Math.min.apply(null, items.map((f) => SEV.indexOf(f.sev)));
+    return Array.from(by).map((e) => ({ key: e[0], label: S.group === "file" ? h("span", { class: "mono" }, e[0]) : [e[0], e[1][0].cwe_id ? h("span", { class: "cnt" }, " CWE-" + num(e[1][0].cwe_id)) : null], items: e[1] }))
+      .sort((a, b) => rank(a.items) - rank(b.items) || b.items.length - a.items.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+  }
+  function rowEl(f, m) {
+    const mk = markOf(f, m);
+    const extras = [];
+    if (S.group !== "cwe") extras.push(h("span", null, f.cwe_short));
+    if (f.in_change) extras.push(h("span", null, "in the change"));
+    if (f.also.length) extras.push(h("span", null, "+" + f.also.length + " more " + (f.also.length === 1 ? "place" : "places")));
+    return h("button", { class: "row" + (S.sel === f.key ? " on" : ""), type: "button", id: "row-" + f.n, "aria-current": S.sel === f.key ? "true" : null, onclick: () => select(f.key, true) },
+      sevMark(f.sev), h("span", { class: "t" }, f.title), h("span", { class: "rid" }, fid(f)),
+      h("span", { class: "sub" }, h("span", { class: "mono" }, h("bdi", null, S.group === "file" ? "line " + f.line : at(f))), extras),
+      h("span", { class: "mk" }, mk ? h("span", { class: "tag " + MARKS[mk][1] }, MARKS[mk][0]) : null));
+  }
+  function renderList() {
+    const list = filtered(), m = getMarks(), W = wide();
+    const main = $("#main"), detail = $("#detail"), pane = $("#list");
+    if (!D.findings.length) {
+      main.classList.add("one");
+      detail.hidden = true;
+      fill(pane, h("div", { class: "empty" }, D.discovering ? "None yet: the scan is still mapping the entry points." : D.finished ? "No finding in the reviewed files." : "No finding yet: the review is still running."));
+      return;
+    }
+    main.classList.toggle("one", !W);
+    detail.hidden = !W;
+    if (!list.length) { fill(pane, h("div", { class: "empty" }, "No finding matches these filters.")); detail.replaceChildren(); return; }
+    if (S.sel == null || !list.some((f) => f.key === S.sel)) { S.sel = list[0].key; S.open = true; }
+    fill(pane, groups(list).map((g) => {
+      const grp = h("div", { class: "group" + (S.closed.has(g.key) ? " closed" : "") });
+      add(grp, [
+        h("div", { class: "ghead", role: "button", tabindex: "0", onclick: () => { if (S.closed.has(g.key)) S.closed.delete(g.key); else S.closed.add(g.key); grp.classList.toggle("closed"); } }, chevron(), g.label, h("span", { class: "cnt" }, String(g.items.length))),
+        h("div", { class: "rows" }, g.items.map((f) => [rowEl(f, m), !W && S.open && S.sel === f.key ? h("div", { class: "inline-detail", id: "inl" }, detailEl(f)) : null])),
+      ]);
+      return grp;
+    }));
+    if (W) fill(detail, detailEl(current()));
+  }
+  const current = () => D.findings.find((x) => x.key === S.sel);
+  function select(key, click) {
+    const W = wide();
+    if (!W && click && S.sel === key) S.open = !S.open; else { S.sel = key; S.open = true; }
+    renderList();
+    const f = current();
+    if (f) {
+      try { history.replaceState(null, "", "#" + fid(f)); } catch (e) { /* file:// in some browsers */ }
+      const row = $("#row-" + f.n);
+      if (row) row.scrollIntoView({ block: "nearest" });
+    }
+    if (W) $("#detail").scrollTop = 0;
+  }
+  function move(d) {
+    const list = filtered(), i = list.findIndex((x) => x.key === S.sel);
+    const j = Math.max(0, Math.min(list.length - 1, i + d));
+    if (list[j]) select(list[j].key, false);
+  }
+
+  /* finding page */
+  const HL = /(\/\/.*$|#(?!\[).*$|\/\*.*?\*\/|<[!]--.*?--[>])|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\$[A-Za-z_]\w*)|\b(if|else|elif|elseif|try|catch|except|throw|raise|new|return|function|def|echo|foreach|for|while|as|isset|empty|array|switch|case|break|require_once|require|include|import|from|exit|true|false|null|None|True|False|public|private|protected|static|class|const|use|namespace|let|var|async|await|this|self)\b|\b(\d+)\b/g;
+  function hl(line) {
+    const frag = document.createDocumentFragment();
+    let last = 0, m;
+    HL.lastIndex = 0;
+    while ((m = HL.exec(line))) {
+      if (m[0] === "") { HL.lastIndex++; continue; }
+      if (m.index > last) frag.appendChild(txt(line.slice(last, m.index)));
+      frag.appendChild(h("span", { class: "tk-" + (m[1] ? "c" : m[2] ? "s" : m[3] ? "v" : m[4] ? "k" : "n") }, m[0]));
+      last = HL.lastIndex;
+    }
+    if (last < line.length) frag.appendChild(txt(line.slice(last)));
+    return frag;
+  }
+  function jump(e) {
+    e.preventDefault();
+    const a = e.currentTarget, A = +a.dataset.a, B = +a.dataset.b, root = a.closest(".det"), pre = root && root.querySelector(".code pre");
+    if (!pre) return;
+    const all = $$(".l", pre), ls = all.filter((l) => +l.dataset.ln >= A && +l.dataset.ln <= B);
+    if (!ls.length) { toast("Line " + A + " is outside this excerpt (lines " + all[0].dataset.ln + " to " + all[all.length - 1].dataset.ln + ")"); return; }
+    $$(".l.hidden", pre).forEach((l) => l.classList.remove("hidden"));
+    const more = root.querySelector(".code .more");
+    if (more) more.remove();
+    ls.forEach((l) => { l.classList.remove("flash"); void l.offsetWidth; l.classList.add("flash"); });
+    ls[0].scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  const lnLink = (label, a, b) => h("a", { class: "ln", href: "#", "data-a": a, "data-b": b, onclick: jump }, label);
+  const PROSE = /\b(lines? (\d+)(?:\s*[-\u2013]\s*(\d+))?)|(\$[A-Za-z_]\w*(?:->\w+(?:\(\))?)*(?:\[[^\]\s]{1,40}\])?)/g;
+  function prose(s) {
+    s = String(s || "");
+    const p = h("p");
+    let last = 0, m;
+    PROSE.lastIndex = 0;
+    while ((m = PROSE.exec(s))) {
+      if (m.index > last) add(p, [s.slice(last, m.index)]);
+      if (m[1]) p.appendChild(lnLink(m[1], +m[2], +(m[3] || m[2])));
+      else p.appendChild(h("code", null, m[4]));
+      last = PROSE.lastIndex;
+    }
+    add(p, [s.slice(last)]);
+    return h("div", { class: "prose" }, p);
+  }
+  function rerenderDetail() { if (wide()) fill($("#detail"), detailEl(current())); else renderList(); }
+  function codeEl(f, steps) {
+    if (!f.code) return h("p", { class: "codena" }, "The code is not available here: the repository file could not be read when this page was written.");
+    const start = num(f.code.start), lines = f.code.lines;
+    const stepAt = new Map();
+    (steps || []).forEach((s, i) => { if (s.line && (!s.file || s.file === f.file)) stepAt.set(s.line, i + 1); });
+    const full = stepAt.size > 0 || S.expanded.has(f.key);
+    const lo = f.line - 6, hi = f.line + 6;
+    let hidden = 0;
+    const rows = lines.map((t, i) => {
+      const ln = start + i, cls = ["l"];
+      if (ln === f.line) cls.push("sinkline"); else if (stepAt.has(ln)) cls.push("mark");
+      if (!full && (ln < lo || ln > hi)) { cls.push("hidden"); hidden++; }
+      return h("span", { class: cls.join(" "), "data-ln": ln }, h("span", { class: "g" }, ln !== f.line && stepAt.has(ln) ? String(stepAt.get(ln)) : ""), h("span", { class: "n" }, String(ln)), h("span", { class: "c" }, t ? hl(String(t)) : " "));
+    });
+    return h("div", { class: "code", style: "--sevc:" + SEVACC[f.sev] },
+      h("div", { class: "ch" }, h("span", { class: "mono" }, f.file), h("span", null, "line " + f.line), h("span", { class: "sp" }), copyBtn(at(f), "Copy path", "Path copied")),
+      h("pre", { "aria-label": "Code around the sink" }, rows),
+      hidden ? h("button", { class: "more", type: "button", onclick: () => { S.expanded.add(f.key); rerenderDetail(); } }, "Show " + hidden + " more lines") : null);
+  }
+  function fixPrompt(f) {
+    const p2 = f.p2 || {};
+    return "Fix the security issue Sunfire Review reported as " + fid(f) + " (" + SEVNAME[f.sev] + ", " + (f.cwe_id ? "CWE-" + f.cwe_id + " " : "") + f.cwe_short + ") in " + f.file + " at line " + f.line + ".\n\n" +
+      "Source: " + f.source + "\nSink: " + f.sink + "\n\nWhat is wrong: " + f.why + "\n\nImpact: " + f.impact + "\n" +
+      (p2.fix ? "\nSuggested fix: " + p2.fix + "\n" : "") +
+      "\nFirst check the finding holds. Then make the smallest change that removes the flaw, keep legitimate behaviour working, check the same pattern in sibling handlers, and explain what you changed.";
+  }
+  function detailEl(f) {
+    if (!f) return null;
+    const m = getMarks(), mk = markOf(f, m), list = filtered(), idx = list.findIndex((x) => x.key === f.key);
+    const p2 = f.p2 || null;
+    const prov = [];
+    if (f.origin === "quick") prov.push(["Found by the quick pass"]);
+    else if (f.origin === "depth") prov.push(f.agent ? ["Found by sub-agent ", h("span", { class: "mono" }, f.agent), " in the depth review"] : ["Found in the depth review"]);
+    else if (f.agent) prov.push(["Found by sub-agent ", h("span", { class: "mono" }, f.agent)]);
+    if (f.revised) prov.push(["Revised by a sub-agent of the depth review"]);
+    if (f.line_check === "moved") prov.push(["Cited line " + num(f.line_cited) + " moved to " + f.line + ", the nearest line holding the sink"]);
+    if (f.line_check === "unverified") prov.push(["Line not verified: the sink text is on no line of the file"]);
+    for (const mv of f.moved) prov.push(["File moved from ", h("span", { class: "mono" }, mv.from), " to ", h("span", { class: "mono" }, mv.to), " (" + mv.why + ")"]);
+    if (f.also.length) prov.push([plural(f.also.length, "duplicate") + " merged"]);
+    if (f.in_change != null) prov.push([f.in_change ? "In the changed lines" : "Pre-existing code the change touches"]);
+    const steps = p2 && p2.steps ? p2.steps : null;
+    const path = steps
+      ? h("ol", { class: "steps" }, steps.map((s, i) => h("li", null,
+          h("span", { class: "num" + (/^sink$/i.test(s.role) ? " s-" + f.sev : "") }, String(i + 1)),
+          h("div", null, h("div", { class: "role" }, s.role, s.line ? lnLink((s.file && s.file !== f.file ? s.file + ":" : "line ") + s.line, s.line, s.line) : null), s.note ? h("div", { class: "what" }, s.note) : null))))
+      : h("ol", { class: "steps" },
+          h("li", null, h("span", { class: "num" }, "1"), h("div", null, h("div", { class: "role" }, "Source"), h("div", { class: "what" }, h("code", null, f.source)))),
+          h("li", null, h("span", { class: "num s-" + f.sev }, "2"), h("div", null, h("div", { class: "role" }, "Sink", lnLink("line " + f.line, f.line, f.line)), h("div", { class: "what" }, h("code", null, f.sink)))));
+    const level = p2 && p2.confidence ? { low: 1, medium: 2, high: 3 }[p2.confidence] : 0;
+    const go = (d, label, off) => h("button", { class: "iconbtn", type: "button", "aria-label": label, disabled: off, onclick: () => move(d) }, d < 0 ? "\u2039" : "\u203a");
+    return h("article", { class: "det", "data-key": f.key },
+      h("div", { class: "dtop" },
+        h("span", { class: "pill s-" + f.sev }, h("span", { class: "shape" }), SEVNAME[f.sev]),
+        cweTag(f),
+        mk ? h("span", { class: "tag " + MARKS[mk][1] }, MARKS[mk][0]) : null,
+        level ? h("span", { class: "conf" }, "Confidence ", h("span", { class: "meter" }, [1, 2, 3].map((i) => h("i", { class: i <= level ? "on" : null }))), " " + p2.confidence) : null,
+        h("span", { class: "rid" }, fid(f))),
+      h("h2", null, f.title),
+      h("div", { class: "loc" }, h("code", null, at(f)), copyBtn(at(f), "Copy", "Path copied")),
+      p2 && (p2.severity_reason || p2.confidence_note) ? h("div", { class: "prose", style: "margin-top:12px;color:var(--text-subtle);font-size:13px" }, h("p", null, [p2.severity_reason, p2.confidence_note].filter(Boolean).join(" "))) : null,
+      h("h3", null, "Path"), path,
+      codeEl(f, steps),
+      h("h3", null, "What is wrong"), prose(f.why),
+      p2 && p2.attack ? [h("h3", null, "How the attack works"), h("ol", { class: "walk" }, p2.attack.map((x) => h("li", null, x)))] : null,
+      p2 && p2.preconditions ? [h("h3", null, "Preconditions"), h("ul", { class: "pre" }, p2.preconditions.map((x) => h("li", null, x)))] : null,
+      h("h3", null, "Impact"), h("div", { class: "prose" }, h("p", null, f.impact)),
+      p2 && (p2.fix || p2.fix_diff) ? [h("h3", null, "Suggested fix"), p2.fix ? h("div", { class: "prose" }, h("p", null, p2.fix)) : null,
+        p2.fix_diff ? h("div", { class: "code diff" }, h("div", { class: "ch" }, h("span", { class: "mono" }, f.file), h("span", { class: "sp" }), h("span", null, "not applied")),
+          h("pre", null, p2.fix_diff.map((l) => { l = String(l); const c = l.charAt(0); return h("span", { class: "l" + (c === "+" ? " add" : c === "-" ? " del" : "") }, h("span", { class: "g" }, c === "+" || c === "-" ? c : ""), h("span", { class: "n" }), h("span", { class: "c" }, hl(c === "+" || c === "-" || c === " " ? l.slice(1) : l))); }))) : null] : null,
+      p2 && p2.uncertainty ? [h("h3", null, "Remaining uncertainty"), h("div", { class: "prose" }, h("p", null, p2.uncertainty))] : null,
+      f.also.length ? [h("h3", null, "Also reported at"), h("ul", { class: "also" }, f.also.map((a) => h("li", null, h("code", null, a.file + ":" + a.line), " (" + a.sev + (a.rule ? ", merged by the " + a.rule + " rule" : "") + "), source ", h("code", null, a.source))))] : null,
+      h("div", { class: "prov" }, prov.map((p) => h("span", null, p))),
+      h("div", { class: "actions" },
+        h("button", { class: "btn primary", type: "button", onclick: () => copy(fixPrompt(f), "Fix prompt copied: paste it into your editor") }, "Copy fix prompt"),
+        h("div", { class: "marks", role: "group", "aria-label": "Mark" }, Object.keys(MARKS).map((k) => h("button", { class: MARKS[k][2], type: "button", "aria-pressed": String(mk === k), onclick: () => { setMark(f, k); renderList(); } }, MARKS[k][0]))),
+        h("div", { class: "dnav" }, go(-1, "Previous finding", idx <= 0), (idx + 1) + " of " + list.length, go(1, "Next finding", idx < 0 || idx >= list.length - 1))));
+  }
+
+  /* lower sections and footer */
+  function renderMore() {
+    const cv = D.cov, kind = cv.kind, secs = [];
+    const LIMIT = 40;
+    const rows = S.allFolders ? D.folders : D.folders.slice(0, LIMIT);
+    const head = kind === "quick" ? ["Folder", "Files", "Read in full", "In part", "Not read", "", "Findings"] : kind === "depth" ? ["Folder", "Files", "Reviewed in depth", "Not reached", "", "Findings"] : ["Folder", "Files", "Reviewed", "Not reviewed", "", "Findings"];
+    const body = rows.map((x) => {
+      const reached = kind === "quick" ? x.full + x.part : kind === "depth" ? x.files - x.none : x.done;
+      const cells = kind === "quick" ? [x.full, x.part, x.none] : kind === "depth" ? [x.depth, x.none] : [x.done, x.none];
+      return h("tr", null, h("td", { class: "mono" }, x.folder), h("td", { class: "num" }, String(x.files)), cells.map((v) => h("td", { class: "num" }, String(v))),
+        h("td", null, h("span", { class: "minibar" }, h("i", { style: "width:" + pct(reached, x.files) + "%" }))), h("td", { class: "num" }, x.findings ? String(x.findings) : ""));
+    });
+    const hint = kind === "quick" ? (num(cv.read_full) + num(cv.read_part)) + " of " + num(cv.eligible) + " files read"
+      : kind === "depth" ? num(cv.depth_done) + " reviewed in depth, " + num(cv.not_reached) + " not reached, of " + num(cv.eligible) + " files"
+      : num(cv.done) + " of " + num(cv.files) + " files reviewed";
+    const nrTitle = kind === "quick" ? "Not read" : kind === "depth" ? "Not reached" : "Not reviewed";
+    const files = kind === "files" ? D.incomplete.map((x) => [x[0] + " (" + x[1] + ")"]) : D.not_reached.map((p) => [p]);
+    const shown = S.allFiles ? files : files.slice(0, 60);
+    if (D.folders.length) {
+      secs.push(h("details", { class: "sec", id: "cov" },
+        h("summary", null, "Coverage by folder ", h("span", { class: "hint" }, hint)),
+        h("div", { class: "secbody" },
+          h("table", { class: "t" }, h("thead", null, h("tr", null, head.map((t, i) => h("th", { class: i > 0 && t ? "num" : null }, t)))), h("tbody", null, body)),
+          D.folders.length > LIMIT && !S.allFolders ? h("p", null, h("button", { class: "linkbtn", type: "button", onclick: () => { S.allFolders = true; renderMore(); $("#cov").open = true; } }, "Show all " + D.folders.length + " folders")) : null,
+          h("h4", null, nrTitle + " (" + num(D.not_reached_total) + ")"),
+          files.length ? h("ul", { class: "filelist" }, shown.map((x) => h("li", null, x[0])), files.length > shown.length ? h("li", null, h("button", { class: "linkbtn", type: "button", onclick: () => { S.allFiles = true; renderMore(); $("#cov").open = true; } }, "Show " + (files.length - shown.length) + " more")) : null) : h("p", { class: "covnote" }, "None."),
+          num(D.not_reached_total) > files.length ? h("p", { class: "covnote" }, (num(D.not_reached_total) - files.length) + " more not listed here; report.md lists every file.") : null)));
+    }
+    const P = D.plan;
+    if (P) {
+      const t = P.tiers, e = P.estimate;
+      const sentence = [];
+      if (t) sentence.push("Files were picked in this order: " + t.findings + " with quick-pass findings, " + t.flagged + " flagged by the quick pass, " + t.logic + " logic-heavy by their path (authentication, sessions, tokens), then " + t.hints + " with input or routing hints" + (t.rest ? ", and " + t.rest + " more of a small scope" : "") + ". ");
+      if (P.third_party) sentence.push(plural(P.third_party, "bundled third-party file") + " left out. ");
+      if (P.over_limit) sentence.push(P.over_limit + " more pointed to by the quick pass, over the limit" + (P.limit ? " of " + P.limit : "") + ". ");
+      if (e) sentence.push("Estimate before the start: " + Math.round(e.tokens_low / 1e6) + "M to " + Math.round(e.tokens_high / 1e6) + "M tokens, " + e.minutes_low + " to " + e.minutes_high + " minutes.");
+      secs.push(h("details", { class: "sec" },
+        h("summary", null, "Depth review plan ", h("span", { class: "hint" }, plural(P.files, "file") + ", " + plural(P.agents.filter((a) => !a.retry).length, "sub-agent") + (P.moves ? ", " + plural(P.moves, "file") + " rebalanced" : ""))),
+        h("div", { class: "secbody" },
+          sentence.length ? h("p", { class: "prose", style: "margin-top:0" }, sentence) : null,
+          h("table", { class: "t" }, h("thead", null, h("tr", null, h("th", null, "Sub-agent"), h("th", { class: "num" }, "Files"), h("th", { class: "num" }, "Reviewed"), h("th", { class: "num" }, "Findings"), h("th", null, "First files"))),
+            h("tbody", null, P.agents.map((a) => h("tr", null, h("td", { class: "mono" }, a.name + (a.retry ? " (retry)" : "")), h("td", { class: "num" }, String(a.files)), h("td", { class: "num" }, String(a.done)), h("td", { class: "num" }, a.findings ? String(a.findings) : ""), h("td", { class: "mono", style: "color:var(--text-subtle);font-size:11.5px;font-weight:400" }, a.first.join(", ") + (a.files > a.first.length ? ", \u2026" : "")))))))));
+    }
+    if (D.show_refuted) {
+      const R = D.refuted, full = D.kind === "Full scan";
+      secs.push(h("details", { class: "sec", open: R.length > 0 && R.length <= 5 },
+        h("summary", null, "Dropped by review ", h("span", { class: "hint" }, R.length ? plural(R.length, "quick-pass finding") + " refuted by sub-agents" : !full ? "applies to full scans" : P ? "none: sub-agents refuted no quick-pass finding" : "none yet: the depth review has not started")),
+        h("div", { class: "secbody" },
+          h("p", { class: "prose", style: "margin:0 0 6px;color:var(--text-subtle)" }, "In a full scan, sub-agents re-read each quick-pass finding. Those they refute are listed here with the evidence, so a reviewer can check the call." + (R.length ? "" : " There are none in this run.")),
+          R.length ? h("ul", { class: "reflist" }, R.map((r) => h("li", null, h("div", { class: "rt" }, sevMark(r.sev), h("span", null, r.title), h("code", null, r.file + ":" + r.line), r.cwe_id ? h("span", { class: "tag" }, "CWE-" + num(r.cwe_id)) : null), h("p", null, r.reason)))) : null)));
+    }
+    const E = D.entry_points;
+    if (E) {
+      secs.push(h("details", { class: "sec" },
+        h("summary", null, "Entry points ", h("span", { class: "hint" }, plural(num(E.total), "entry point") + " recorded, discovery " + String(E.status).replace("_", " "))),
+        h("div", { class: "secbody" },
+          h("p", { class: "prose", style: "margin-top:0;color:var(--text-subtle)" }, "Where external input enters the application, as the discovery sub-agent recorded it."),
+          E.items.length ? h("table", { class: "t" }, h("thead", null, h("tr", null, ["#", "Type", "Method", "Route", "Handler", "File", "Inputs"].map((x) => h("th", null, x)))),
+            h("tbody", null, E.items.map((ep) => h("tr", null, h("td", { class: "num" }, String(ep.id)), h("td", null, ep.type), h("td", null, ep.method), h("td", { class: "mono" }, ep.route), h("td", { class: "mono" }, ep.handler), h("td", { class: "mono" }, ep.file), h("td", null, ep.inputs || "none"))))) : h("p", { class: "covnote" }, "None recorded yet."),
+          num(E.total) > E.items.length ? h("p", { class: "covnote" }, (num(E.total) - E.items.length) + " more in entrypoints.json.") : null)));
+    }
+    fill($("#more"), secs);
+  }
+  function renderFoot() {
+    const links = D.links.length ? [D.links.map((l, i) => [i ? DOT : "", h("a", { href: l, target: "_blank", rel: "noopener" }, l)]), " "] : null;
+    fill($("#foot"),
+      h("dl", null, h("dt", null, "Run"), h("dd", { class: "mono" }, D.run_id), h("dt", null, "Strategy"), h("dd", null, D.strategy_label)),
+      h("dl", null, h("dt", null, "Started"), h("dd", null, fmtDate(D.started)), h("dt", null, D.finished ? "Duration" : "Status"), h("dd", null, D.finished ? duration() : "not finished")),
+      h("dl", null, h("dt", null, "Repository"), h("dd", null, h("span", { class: "mono" }, D.repo_name), " ", copyBtn(D.repo_path, "Copy full path", "Path copied")),
+        h("dt", null, "Run folder"), h("dd", null, links, copyBtn(D.run_path, "Copy run folder", "Path copied"))),
+      h("div", { class: "note" }, "Scans are nondeterministic: a new run can report different findings. Marks are saved in this browser only. Page written ", fmtDate(D.generated), "."));
+  }
+
+  function renderAll() {
+    applyTheme();
+    document.title = "Sunfire Review: " + D.repo_name + (D.discovering ? ", scanning" : ", " + plural(D.findings.length, "finding"));
+    renderHeader(); renderLive(); renderSummary(); renderToolbar(); renderList(); renderMore(); renderFoot();
+  }
+
+  /* live: poll status.json, fetch the page again when the run moves on */
+  let timer = null, fetching = false;
+  function applyPending() {
+    if (!S.pending) return;
+    D = S.pending;
+    S.pending = null;
+    renderAll();
+    if (D.finished && timer) { clearInterval(timer); timer = null; }
+  }
+  async function fetchLatest() {
+    fetching = true;
+    try {
+      const r = await fetch(location.pathname, { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+      const el = doc.getElementById("sunfire-data");
+      const next = el && JSON.parse(el.textContent);
+      if (next && next.run_id === D.run_id) {
+        S.pending = next;
+        if (next.finished || !D.findings.length) applyPending(); else renderLive();
+      }
+    } catch (e) { /* the next poll tries again */ }
+    fetching = false;
+  }
+  async function poll() {
+    try {
+      const r = await fetch("status.json", { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      S.live = await r.json();
+      const latest = S.pending ? S.pending.version : D.version;
+      if (S.live.version !== latest && !fetching) fetchLatest();
+      renderLive();
+    } catch (e) {
+      S.gone = true;
+      clearInterval(timer);
+      timer = null;
+      renderLive();
+    }
+  }
+
+  /* keys, resize, print */
+  document.addEventListener("click", () => { const p = $("#menupop"); if (p) p.classList.remove("open"); });
+  $("#help").addEventListener("click", (e) => { if (e.target.id === "help") $("#help").classList.remove("on"); });
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "SELECT" || t.tagName === "TEXTAREA")) { if (e.key === "Escape") t.blur(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const f = current();
+    if (e.key === "j" || e.key === "ArrowDown") { move(1); e.preventDefault(); }
+    else if (e.key === "k" || e.key === "ArrowUp") { move(-1); e.preventDefault(); }
+    else if (e.key === "Enter" && !wide() && f && t === document.body) select(f.key, true);
+    else if (e.key === "/") { if (!S.tools && !wide() && $("#q")) { S.tools = true; renderToolbar(); } const q = $("#q"); if (q) { q.focus(); e.preventDefault(); } }
+    else if (e.key === "?") $("#help").classList.toggle("on");
+    else if (e.key === "Escape") { $("#help").classList.remove("on"); const p = $("#menupop"); if (p) p.classList.remove("open"); }
+    else if (f && (e.key === "c" || e.key === "f" || e.key === "a")) { setMark(f, { c: "confirmed", f: "fp", a: "risk" }[e.key]); renderList(); }
+    else if (f && e.key === "p") copy(fixPrompt(f), "Fix prompt copied: paste it into your editor");
+  });
+  let lastWide = wide();
+  addEventListener("resize", () => { if (wide() !== lastWide) { lastWide = wide(); renderList(); } });
+  darkMQ.addEventListener("change", applyTheme);
+  addEventListener("beforeprint", () => { const d = $("#detail"); d.hidden = false; fill(d, filtered().map(detailEl)); });
+  addEventListener("afterprint", () => renderList());
+
+  const hash = /^#(?:F|f-)(\d+)$/.exec(location.hash);
+  if (hash) { const f = D.findings.find((x) => x.n === +hash[1]); if (f) S.sel = f.key; }
+  renderAll();
+  if (D.live && !D.finished) timer = setInterval(poll, 4000);
+})();</script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "Sunfire Review",
+          "informationUri": "https://github.com/NikkDevelop/podhod",
+          "rules": [
+            {
+              "id": "CWE-922",
+              "name": "Insecure storage of bearer token",
+              "shortDescription": {
+                "text": "Insecure Storage of Sensitive Information"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/922.html"
+            },
+            {
+              "id": "CWE-407",
+              "name": "Квадратичный перебор id при импорте резервной копии",
+              "shortDescription": {
+                "text": "Inefficient Algorithmic Complexity"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/407.html"
+            },
+            {
+              "id": "CWE-79",
+              "name": "HTML injection through profile name",
+              "shortDescription": {
+                "text": "Improper Neutralization of Input During Web Page Generation (XSS)"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/79.html"
+            },
+            {
+              "id": "CWE-178",
+              "name": "Access-control allowlist bypass (path casing)",
+              "shortDescription": {
+                "text": "Improper Handling of Case Sensitivity"
+              },
+              "helpUri": "https://cwe.mitre.org/data/definitions/178.html"
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "uri": "file://C:\\Projects\\podhod-security-scan/"
+        }
+      },
+      "versionControlProvenance": [
+        {
+          "repositoryUri": "C:\\Projects\\podhod-security-scan",
+          "revisionId": "4bebdeaa6ca4f1264e371084a70618487ec0b420"
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "CWE-922",
+          "level": "warning",
+          "message": {
+            "text": "Insecure storage of bearer token: The web prototype keeps the whole db object in localStorage, and db.settings.coachToken is part of it. The token is set from the settings field at line 1964 and from /api/token at line 474, so the bearer token is persisted in clear text in browser storage. Any same-origin script, browser extension with page access, or XSS can read it. Impact: Theft of the coach bearer token allows an attacker to call /api/coach and /api/crash, consume the LLM quota and upload crash logs. The Android client encrypts the same token with Android Keystore, but the served PWA does not."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "podhod/app.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 391
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sunfireSourceSink": "podhod/app.js|db.settings.coachToken|localStorage.setItem(DB_KEY, JSON.stringify(db))|922"
+          },
+          "properties": {
+            "severity": "medium",
+            "in_change": false,
+            "source": "db.settings.coachToken",
+            "sink": "localStorage.setItem(DB_KEY, JSON.stringify(db))",
+            "also_reported_at": []
+          }
+        },
+        {
+          "ruleId": "CWE-407",
+          "level": "note",
+          "message": {
+            "text": "Квадратичный перебор id при импорте резервной копии: parse() разбирает присланный пользователю файл резервной копии; вызывающий код (AppViewModel.kt:728-736) ограничивает только размер файла в 16 МБ и ничем не ограничивает число элементов и длину id. Каждый элемент exercises/sessions/templates/weights/activities передаёт свой id в uniqueId (JsonBackup.kt:180, 211, 294, 337, 358). При совпадении uniqueId перебирает «$base-2», «$base-3», … и на каждой новой копии заново проверяет весь уже занятый набор: для N элементов с одинаковым id цикл делает ~N²/2 итераций, создавая новую строку на каждой. Элемент вида {\"id\":\"a\",\"name\":\"x\"} занимает около 22 байт, поэтому разрешённый файл в 2-16 МБ даёт 10^9-10^11 итераций — импорт висит десятки минут или часы, нагружая CPU. Никакого лимита на число элементов или на длину id нет (name/note обрезаются через take(), id — нет). Это не исключение, а зависание, поэтому catch (Throwable) в AppViewModel.kt:753 его не прерывает. Impact: Пользователь, импортировавший присланный ему файл резервной копии, получает зависший импорт: приложение часами нагружает CPU и батарею, импорт не завершается, помогает только принудительная остановка. Данные не теряются, так как replaceAll выполняется после parse, поэтому low."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 422
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sunfireSourceSink": "podhod-android/app/src/main/java/dev/nikk/podhod/data/JsonBackup.kt|text(obj, \"id\")|while (used.contains(candidate))|407"
+          },
+          "properties": {
+            "severity": "low",
+            "in_change": false,
+            "source": "text(obj, \"id\")",
+            "sink": "while (used.contains(candidate))",
+            "also_reported_at": []
+          }
+        },
+        {
+          "ruleId": "CWE-79",
+          "level": "note",
+          "message": {
+            "text": "HTML injection through profile name: greeting() concatenates db.settings.name without esc(), and homeHTML() puts the result into innerHTML. The name is set from the settings input at line 1969 and from imported backups. CSP blocks inline scripts, so this is HTML injection; without CSP it is stored XSS. Impact: A crafted name or backup can inject links or fake UI into the home screen. If CSP is absent or bypassed, script execution can read the coach token and training data from browser storage."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "podhod/app.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 848
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sunfireSourceSink": "podhod/app.js|db.settings.name|'<h1 class=\"t-title greet-title\">' + greeting() + '</h1></div>'|79"
+          },
+          "properties": {
+            "severity": "low",
+            "in_change": false,
+            "source": "db.settings.name",
+            "sink": "'<h1 class=\"t-title greet-title\">' + greeting() + '</h1></div>'",
+            "also_reported_at": []
+          }
+        },
+        {
+          "ruleId": "CWE-79",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting (stored): homeHTML() writes the schedule row's from/to fields straight into the page string; the same fields are written at line 907 for the next planned day. Nothing escapes them (the app's own esc() helper exists at line 106 and is used for plan.title at line 891, but not for from/to). The values come from db.schedule, which the import handler fills verbatim: the change listener on #import-file (lines 2017-2028) does JSON.parse of the chosen file, checks only Array.isArray(data.exercises) and passes it to parseDB (line 270), which merges the row objects without touching their strings; the settings input at line 1998 stores t.value the same way. An attacker who sends the user a crafted backup file and gets it imported (the 'Импорт JSON' button, line 1484) can put e.g. from=\"<img src=x onerror=...>\" in a row with on:true and dow equal to the current weekday, so the payload is rendered on the default Home tab at the next render(), into the innerHTML sink at line 792. Requires the user to import the file, hence low. Impact: Script runs in the origin of the local server (http://127.0.0.1:8765): it can read db.settings.coachToken from localStorage/IndexedDB, call /api/token and /api/coach with the owner's token and Mistral key, and read or rewrite the whole training diary."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "podhod/app.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 892
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sunfireSourceSink": "podhod/app.js|plan.from / plan.to (db.schedule row loaded from an imported JSON)|'<div class=\"plan-time\">' + plan.from + ' - ' + plan.to + '</div>'|79"
+          },
+          "properties": {
+            "severity": "low",
+            "in_change": false,
+            "source": "plan.from / plan.to (db.schedule row loaded from an imported JSON)",
+            "sink": "'<div class=\"plan-time\">' + plan.from + ' - ' + plan.to + '</div>'",
+            "also_reported_at": []
+          }
+        },
+        {
+          "ruleId": "CWE-79",
+          "level": "note",
+          "message": {
+            "text": "Cross-site scripting (stored): settingsHTML() renders every schedule row as an input whose value attribute is built with the raw stored string (line 1472 for from, line 1473 for to); neighbouring fields escape their values (line 1476 esc(...title), line 1449 esc(name)), so this is a gap, not a convention. Because the injection is inside value=\"...\", a crafted from of '\"><img src=x onerror=...>' closes the attribute and the tag. The values are attacker-supplied through the import path (lines 2017-2028 -> parseDB line 270, which does not sanitize schedule rows) and are rendered as soon as the victim opens Settings, into the innerHTML sink at line 792. Requires importing a crafted backup, hence low. Impact: The injected script runs on the local server origin when the user opens Settings and can read the stored coach token and the whole diary, then spend the owner's Mistral key through /api/coach."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "podhod/app.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 1472
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sunfireSourceSink": "podhod/app.js|x.from / x.to (db.schedule row loaded from an imported JSON)|value=\"' + x.from + '\"|79"
+          },
+          "properties": {
+            "severity": "low",
+            "in_change": false,
+            "source": "x.from / x.to (db.schedule row loaded from an imported JSON)",
+            "sink": "value=\"' + x.from + '\"",
+            "also_reported_at": []
+          }
+        },
+        {
+          "ruleId": "CWE-79",
+          "level": "note",
+          "message": {
+            "text": "Stored HTML injection through imported exercise id: Exercise ids from an imported backup are preserved by parseDB and inserted into the data-arg attribute without esc(). The string is later assigned to innerHTML at line 792. A crafted backup can break out of the attribute and add arbitrary HTML or action attributes. The server CSP blocks inline scripts, so the immediate impact is HTML/UI injection rather than script execution; without CSP it becomes stored XSS. Impact: A malicious backup can alter the visible interface, inject fake controls or trigger existing data-changing actions when the user clicks. If CSP is missing or bypassed, it can execute script in the app origin and read the coach token from localStorage."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "podhod/app.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 1561
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sunfireSourceSink": "podhod/app.js|e.id|data-arg=\"' + e.id + '\"|79"
+          },
+          "properties": {
+            "severity": "low",
+            "in_change": false,
+            "source": "e.id",
+            "sink": "data-arg=\"' + e.id + '\"",
+            "also_reported_at": []
+          }
+        },
+        {
+          "ruleId": "CWE-178",
+          "level": "note",
+          "message": {
+            "text": "Access-control allowlist bypass (path casing): serveStatic hides the crashes, vps and tls directories by comparing the first URL segment to those names with a case-sensitive exact match (line 371), but the path it then builds is resolved by the operating system: line 374 path.resolve(root, \".\" + urlPath) and line 378 fs.statSync(file). On the Windows host this app is meant to run on (readCoachToken writes the token with mode 0o600, a no-op on Windows, and serve.js is started on the user machine), the Win32 lookup is case-insensitive and also strips trailing dots and spaces, so \"/CRASHES/crashes-2026-12-13.jsonl\" or \"/crashes./crashes-2026-12-13.jsonl\" does not match line 371, passes the containment test at line 375 unchanged (the string still starts with root + path.sep) and statSync resolves it to the real crashes directory. handleCrash (line 310-313) writes exactly crashes-<date>.jsonl, so the name is guessable. The same bypass reaches /VPS/deploy.sh, /vps/install.sh, /vps/podhod.service and, if the deployment has that directory, /TLS/<key file>, which the author excluded at line 371 on purpose. Only the server host filesystem semantics decide whether the trick works, hence low. Impact: Any unauthenticated client that can reach port 8765 (the server binds 0.0.0.0 and the unit opens 8765/tcp) can read the crash journal with other clients IPs, devices, app versions and stack traces, and the deployment scripts under vps/; on an HTTPS deployment the tls/ directory holding the certificate private key is covered by the same mismatch."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "podhod/serve.js",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 371
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "sunfireSourceSink": "podhod/serve.js|req.url|parts[0] === \"crashes\" || parts[0] === \"vps\" || parts[0] === \"tls\"|178"
+          },
+          "properties": {
+            "severity": "low",
+            "in_change": false,
+            "source": "req.url",
+            "sink": "parts[0] === \"crashes\" || parts[0] === \"vps\" || parts[0] === \"tls\"",
+            "also_reported_at": []
+          }
+        }
+      ]
+    }
+  ]
+}
